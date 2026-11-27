@@ -28,7 +28,6 @@ const DayGridComponentDefs: Definitions = {
         year: null,
         month: null,
         selectedDay: null,
-        startDayOfWeek: null,
     },
 } as const;
 
@@ -57,7 +56,7 @@ class DayGridComponent extends Component {
         this._year = this.getData('year') ?? 2026;
         this._month = this.getData('month') ?? 1;
         this._selectedDay = this.getData('selectedDay') ?? undefined;
-        this._startDayOfWeek = this.getData('startDayOfWeek') ?? this._getWeekStart();
+        this._startDayOfWeek = this._getWeekStart();
 
         this.systemOn(SYSTEM_EVENTS.I18N_MESSAGES_UPDATE, () => this.onLocaleChange());
         this.systemOn(SYSTEM_EVENTS.I18N_LOCALE_CHANGE, () => this.onLocaleChange());
@@ -173,22 +172,14 @@ class DayGridComponent extends Component {
 
     update(props?: Record<string, any>): void {
         if (this._dayCells.length === 0) {
-            this._startDayOfWeek = props?.startDayOfWeek ?? this._startDayOfWeek;
             this._createCells();
             this._applyWeekdays();
         }
 
-        let needWeekdayRefresh = false;
-
-        if (props?.startDayOfWeek !== undefined && props.startDayOfWeek !== this._startDayOfWeek) {
-            this._startDayOfWeek = props.startDayOfWeek;
-            needWeekdayRefresh = true;
-        }
         if (props?.year !== undefined) this._year = props.year;
         if (props?.month !== undefined) this._month = props.month;
         if (props?.selectedDay !== undefined) this._selectedDay = props.selectedDay;
 
-        if (needWeekdayRefresh) this._applyWeekdays();
         this._applyGrid();
     }
 }

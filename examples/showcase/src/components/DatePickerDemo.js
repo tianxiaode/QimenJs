@@ -158,27 +158,6 @@ container.appendChild(picker.el);`,
             },
         },
         {
-            label: '周起始日（startDayOfWeek）',
-            code: `{ type: 'date-picker', options: {
-    type: 'date',
-    startDayOfWeek: 1,
-    label: '周一起始',
-} }
-{ type: 'date-picker', options: {
-    type: 'date',
-    startDayOfWeek: 0,
-    label: '周日起始（默认）',
-} }`,
-            template: {
-                tag: 'div',
-                style: { display: 'flex', flexDirection: 'column', gap: '12px' },
-                children: [
-                    { type: 'date-picker', options: { type: 'date', startDayOfWeek: 1, label: '周一起始' } },
-                    { type: 'date-picker', options: { type: 'date', startDayOfWeek: 0, label: '周日起始（默认）' } },
-                ],
-            },
-        },
-        {
             label: '禁止选择范围（minDate/maxDate）',
             code: `{ type: 'date-picker', options: {
     type: 'date',

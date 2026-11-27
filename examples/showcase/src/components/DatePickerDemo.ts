@@ -56,7 +56,7 @@ class DatePickerInteractiveDemo extends Component {
 
 export const DATEPICKER_DEMO: DemoConfig = {
     title: 'DatePicker',
-    description: '日期时间选择器组件，支持年/月/日/时/分/秒选择、showSeconds、startDayOfWeek',
+    description: '日期时间选择器组件，支持年/月/日/时/分/秒选择、showSeconds',
     sections: [
         {
             label: '交互式完整体验',
@@ -102,33 +102,16 @@ container.appendChild(picker.el);`,
         {
             label: '不显示秒（showSeconds: false）',
             code: `{ type: 'date-picker', options: {
+    type: 'datetime',
     showSeconds: false,
     label: '精确到分钟',
-} }`,
-            template: {
-                tag: 'div',
-                style: { display: 'flex', flexDirection: 'column', gap: '12px' },
-                children: [
-                    { type: 'date-picker', options: { showSeconds: false, label: '精确到分钟' } },
-                ],
-            },
-        },
-        {
-            label: '周起始日（startDayOfWeek）',
-            code: `{ type: 'date-picker', options: {
-    startDayOfWeek: 1,
-    label: '周一起始',
 } }
-{ type: 'date-picker', options: {
-    startDayOfWeek: 0,
-    label: '周日起始（默认）',
-} }`,
+// type='datetime' + showSeconds: false — 面板底部只显示 时:分，不显示秒`,
             template: {
                 tag: 'div',
                 style: { display: 'flex', flexDirection: 'column', gap: '12px' },
                 children: [
-                    { type: 'date-picker', options: { startDayOfWeek: 1, label: '周一起始' } },
-                    { type: 'date-picker', options: { startDayOfWeek: 0, label: '周日起始（默认）' } },
+                    { type: 'date-picker', options: { type: 'datetime', showSeconds: false, label: '精确到分钟' } },
                 ],
             },
         },

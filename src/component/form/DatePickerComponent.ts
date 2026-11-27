@@ -37,7 +37,6 @@ const DatePickerComponentDefs: Definitions = {
         placeholder: null,
         clearable: false,
         showSeconds: true,
-        startDayOfWeek: 0,
         type: 'date',
         minDate: null,
         maxDate: null,
@@ -275,7 +274,6 @@ class DatePickerComponent extends InputComponent {
             showSeconds: this.getData('showSeconds') ?? true,
             minDate: this.getData('minDate'),
             maxDate: this.getData('maxDate'),
-            startDayOfWeek: this.getData('startDayOfWeek'),
         });
 
         panelCmp.on('change', (ctx: any) => {
