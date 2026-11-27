@@ -75,13 +75,31 @@ container.appendChild(picker.el);`,
         {
             label: '基础日期选择',
             code: `{ type: 'date-picker', options: { placeholder: '请选择日期' } }
-{ type: 'date-picker', options: { label: '入职日期', placeholder: '选择日期' } }`,
+{ type: 'date-picker', options: { label: '入职日期', placeholder: '选择日期' } }
+// type='date' 是默认模式，点击日期自动选中并关闭面板`,
             template: {
                 tag: 'div',
                 style: { display: 'flex', flexDirection: 'column', gap: '12px' },
                 children: [
                     { type: 'date-picker', options: { placeholder: '请选择日期' } },
                     { type: 'date-picker', options: { label: '入职日期', placeholder: '选择日期' } },
+                ],
+            },
+        },
+        {
+            label: '完整日期时间选择（type: "datetime"）',
+            code: `{ type: 'date-picker', options: {
+    type: 'datetime',
+    showSeconds: true,
+    label: '完整日期时间（带秒）',
+} }
+// type='datetime' — 选完日期后还需选时间，点确认按钮关闭
+// showSeconds: true（默认）— 面板底部显示 时:分:秒`,
+            template: {
+                tag: 'div',
+                style: { display: 'flex', flexDirection: 'column', gap: '12px' },
+                children: [
+                    { type: 'date-picker', options: { type: 'datetime', showSeconds: true, label: '完整日期时间（带秒）' } },
                 ],
             },
         },
