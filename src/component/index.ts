@@ -39,6 +39,7 @@ export { SwitchComponent } from './form/SwitchComponent';
 export { CheckboxGroupComponent } from './form/CheckboxGroupComponent';
 export { RadioGroupComponent } from './form/RadioGroupComponent';
 export { DatePickerComponent } from './form/DatePickerComponent';
+export { RangePickerComponent } from './form/RangePickerComponent';
 export { SliderComponent } from './form/SliderComponent';
 export { TextareaComponent } from './form/TextareaComponent';
 export { PasswordInputComponent } from './form/PasswordInputComponent';
