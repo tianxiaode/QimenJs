@@ -1,13 +1,14 @@
 /**
  * RangePickerComponent 范围选择器
  *
- * 从 InputComponent 派生，使用单个输入框 + 两次下拉选择的锚点模式。
+ * 从 InputComponent 派生，使用单个输入框 + 锚点模式。
  * type='date'：日期范围选择（默认）
  * type='time'：时间范围选择
  *
  * 交互流程：
- * - 第一次打开面板 → 锚点=start → 选值 → 关闭面板，显示 "start ~"
- * - 第二次打开面板 → 锚点=end → 选值 → 关闭面板，显示 "start ~ end"
+ * - 输入框分为左右两个区域（以 ~ 分隔），点击左侧选 start，右侧选 end
+ * - 空状态显示占位格式（如 0000-00-00 ~ 0000-00-00）
+ * - 选完 start 后自动切到 end 锚点（type='date' 关闭面板，type='time'/'datetime' 需确认）
  * - end 早于 start 时自动交换
  * - 清除按钮重置所有状态
  *
@@ -23,8 +24,6 @@
 import { InputComponent } from './InputComponent';
 import { DateTimePanelComponent } from '../date/DateTimePanelComponent';
 import { Definitions } from '@/composable';
-import { IconComponent } from '../icon/IconComponent';
-import { DROPDOWN_ICON_ORDER, FIELD_ACTION } from './constants';
 import './rangepicker.css';
 import {
     createDateTimeValue,
@@ -54,7 +53,6 @@ class RangePickerComponent extends InputComponent {
     _dropdownOpen: boolean = false;
     _panelEl: HTMLElement | null = null;
     _panelCmp: any = null;
-    _dropdownIconItem: any = null;
     _onDocumentClick: (e: MouseEvent) => void = () => {};
 
     onAfterInit(): void {
@@ -80,7 +78,6 @@ class RangePickerComponent extends InputComponent {
 
         this._activeAnchor = this._startValue ? 'end' : 'start';
 
-        this._mountDropdownIcon();
         this._syncDisplayValue();
         this._applyState();
     }
@@ -98,26 +95,20 @@ class RangePickerComponent extends InputComponent {
         super.onBeforeDispose();
     }
 
-    _mountDropdownIcon(): void {
-        const fieldBodyCmp = this._getFieldBody();
-        if (!fieldBodyCmp || this._dropdownIconItem) return;
-        const item = fieldBodyCmp.add({
-            type: IconComponent,
-            iconCls: 'q-chevron-down',
-            action: FIELD_ACTION.DROPDOWN_TOGGLE,
-            order: DROPDOWN_ICON_ORDER,
-        });
-        if (item?.el) {
-            item.el.classList.add('q-input__dropdown-icon');
-        }
-        this._dropdownIconItem = item;
-    }
-
     onFieldItemClick(domEvt?: any): void {
         super.onFieldItemClick(domEvt);
-        if (domEvt?.action === FIELD_ACTION.DROPDOWN_TOGGLE) {
+        if (this._dropdownOpen) return;
+
+        const inputEl = this._fieldItem?.el;
+        if (!inputEl || !domEvt?.domEvent) {
             this._openDropdown();
+            return;
         }
+
+        const rect = inputEl.getBoundingClientRect();
+        const clickX = (domEvt.domEvent as MouseEvent).clientX - rect.left;
+        const anchor = clickX < rect.width / 2 ? 'start' : 'end';
+        this._openDropdown(anchor);
     }
 
     onClearBtnClick(): void {
@@ -130,14 +121,16 @@ class RangePickerComponent extends InputComponent {
         this._fieldItem?.focus();
     }
 
-    _openDropdown(): void {
+    _openDropdown(anchor?: 'start' | 'end'): void {
         if (this._dropdownOpen) return;
 
         this._dropdownOpen = true;
         this._originalStart = this._startValue ? { ...this._startValue } : null;
         this._originalEnd = this._endValue ? { ...this._endValue } : null;
 
-        if (!this._startValue) {
+        if (anchor) {
+            this._activeAnchor = anchor;
+        } else if (!this._startValue) {
             this._activeAnchor = 'start';
         } else if (!this._endValue) {
             this._activeAnchor = 'end';
@@ -282,11 +275,20 @@ class RangePickerComponent extends InputComponent {
         this._toggleClearBtn();
     }
 
+    _formatPlaceholder(type: string): string {
+        const showSeconds = this.getData('showSeconds') ?? true;
+        if (type === 'date') return '0000-00-00';
+        if (type === 'time') return showSeconds ? '00:00:00' : '00:00';
+        const time = showSeconds ? '00:00:00' : '00:00';
+        return `0000-00-00 ${time}`;
+    }
+
     _formatRangeValue(type: string): string {
-        if (!this._startValue && !this._endValue) return '— ~ —';
-        if (!this._startValue) return `— ~ ${this._formatSingleValue(this._endValue!, type)}`;
+        const placeholder = this._formatPlaceholder(type);
+        if (!this._startValue && !this._endValue) return `${placeholder} ~ ${placeholder}`;
+        if (!this._startValue) return `${placeholder} ~ ${this._formatSingleValue(this._endValue!, type)}`;
         const start = this._formatSingleValue(this._startValue, type);
-        if (!this._endValue) return `${start} ~ —`;
+        if (!this._endValue) return `${start} ~ ${placeholder}`;
         const end = this._formatSingleValue(this._endValue, type);
         return `${start} ~ ${end}`;
     }

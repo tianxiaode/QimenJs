@@ -23,11 +23,6 @@
 }
 
 /* 禁用状态 */
-.q-rangepicker.q-input--disabled .q-input__dropdown-icon {
-    cursor: not-allowed;
-    opacity: 0.4;
-}
-
 .q-rangepicker.q-input--disabled .q-input__field {
     cursor: not-allowed;
 }
