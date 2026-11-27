@@ -66,6 +66,7 @@ import {
     CheckboxGroupComponent,
     RadioGroupComponent,
     DatePickerComponent,
+    RangePickerComponent,
     SliderComponent,
     TextareaComponent,
     PasswordInputComponent,
@@ -137,6 +138,7 @@ SwitchComponent.register();
 CheckboxGroupComponent.register();
 RadioGroupComponent.register();
 DatePickerComponent.register();
+RangePickerComponent.register();
 SliderComponent.register();
 TextareaComponent.register();
 PasswordInputComponent.register();
