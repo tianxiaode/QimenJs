@@ -201,9 +201,12 @@ container.appendChild(picker.el);`,
     range: true,
     label: '选择日期范围',
 } }
-// range 模式：第一次点击选起始日期，第二次选结束日期
-// 选完两个日期后自动关闭面板
-// 点击早于起始日期时重置为新的起始日期`,
+// range 模式：两次下拉面板选择
+// 第一次打开面板 → 选择起始日期 → 面板关闭，显示 "起始日期 ~"
+// 第二次打开面板 → 选择结束日期 → 面板关闭，显示 "起始日期 ~ 结束日期"
+// 如果结束日期早于起始日期，自动交换
+// range 模式下输入框为只读，只能通过面板选择
+// change 事件携带 rangeStart 和 rangeEnd 字段`,
             template: {
                 tag: 'div',
                 style: { display: 'flex', flexDirection: 'column', gap: '12px' },

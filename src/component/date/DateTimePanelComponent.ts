@@ -72,8 +72,6 @@ class DateTimePanelComponent extends DatePanelComponent {
     }
 
     _currentView: PanelView = 'date';
-    _rangeStart: DateTimeValue | null = null;
-    _rangeEnd: DateTimeValue | null = null;
     _hasValue: boolean = false;
     _onYearPanelComplete: ((value: DateTimeValue) => void) | null = null;
     _onMonthPanelComplete: ((value: DateTimeValue) => void) | null = null;
@@ -136,9 +134,6 @@ class DateTimePanelComponent extends DatePanelComponent {
             this._viewMonth,
             selectedDay
         );
-        if (this.getData('range')) {
-            this.updateDayGridRange(this._rangeStart, this._rangeEnd);
-        }
     }
 
     _updateLabel(): void {
@@ -222,10 +217,7 @@ class DateTimePanelComponent extends DatePanelComponent {
         };
         this._viewYear = this._value.year;
         this._viewMonth = this._value.month;
-        if (this.getData('range')) {
-            this._rangeStart = null;
-            this._rangeEnd = null;
-        }
+        this._hasValue = true;
         this._updateLabel();
         this._updateDayGrid();
         this.emit('change', { value: this._value });
@@ -233,6 +225,7 @@ class DateTimePanelComponent extends DatePanelComponent {
 
     _switchToPanel(view: PanelView): void {
         this._currentView = view;
+        this._hasValue = false;
 
         this.addCls('hidden', 'dateView');
         this.addCls('hidden', 'yearPanel');
@@ -324,42 +317,15 @@ class DateTimePanelComponent extends DatePanelComponent {
     _onDaySelect(day: number): void {
         this._hasValue = true;
         const fixedDay = clampDay(this._viewYear, this._viewMonth, day);
-        const selectedDate: DateTimeValue = { year: this._viewYear, month: this._viewMonth, day: fixedDay, hour: 0, minute: 0, second: 0 };
-
-        if (this.getData('range')) {
-            if (!this._rangeStart || this._rangeEnd) {
-                this._rangeStart = selectedDate;
-                this._rangeEnd = null;
-            } else {
-                const startTime = new Date(this._rangeStart.year, this._rangeStart.month - 1, this._rangeStart.day).getTime();
-                const clickTime = new Date(selectedDate.year, selectedDate.month - 1, selectedDate.day).getTime();
-                if (clickTime >= startTime) {
-                    this._rangeEnd = selectedDate;
-                } else {
-                    this._rangeStart = selectedDate;
-                    this._rangeEnd = null;
-                }
-            }
-            this._value = { ...this._value, ...this._rangeStart };
-            this._updateLabel();
-            this._updateDayGrid();
-            this.emit('change', { value: this._value, rangeStart: this._rangeStart, rangeEnd: this._rangeEnd });
-        } else {
-            this._value = { ...this._value, year: this._viewYear, month: this._viewMonth, day: fixedDay };
-            this._updateLabel();
-            this._updateDayGrid();
-            this.emit('change', { value: this._value });
-        }
+        this._value = { ...this._value, year: this._viewYear, month: this._viewMonth, day: fixedDay };
+        this._updateLabel();
+        this._updateDayGrid();
+        this.emit('change', { value: this._value });
     }
 
     onConfirmBtnClick(): void {
         this._syncPanelValues();
-        const eventData: any = { value: this._value };
-        if (this.getData('range')) {
-            eventData.rangeStart = this._rangeStart;
-            eventData.rangeEnd = this._rangeEnd;
-        }
-        this.emit('confirm', eventData);
+        this.emit('confirm', { value: this._value });
     }
 
     _syncPanelValues(): void {
