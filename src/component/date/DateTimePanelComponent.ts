@@ -74,6 +74,7 @@ class DateTimePanelComponent extends DatePanelComponent {
     _currentView: PanelView = 'date';
     _rangeStart: DateTimeValue | null = null;
     _rangeEnd: DateTimeValue | null = null;
+    _hasValue: boolean = false;
     _onYearPanelComplete: ((value: DateTimeValue) => void) | null = null;
     _onMonthPanelComplete: ((value: DateTimeValue) => void) | null = null;
     _onHourPanelComplete: ((value: DateTimeValue) => void) | null = null;
@@ -83,6 +84,8 @@ class DateTimePanelComponent extends DatePanelComponent {
     onAfterInit(): void {
         this.initDayGrid();
         super.onAfterInit();
+
+        this._hasValue = this.getData('value') !== null;
 
         const type = this.getData('type') ?? 'datetime';
 
@@ -125,12 +128,13 @@ class DateTimePanelComponent extends DatePanelComponent {
     }
 
     _updateDayGrid(): void {
+        const selectedDay = this._hasValue && this._value.year === this._viewYear && this._value.month === this._viewMonth
+            ? this._value.day
+            : undefined;
         this.updateDayGrid(
             this._viewYear,
             this._viewMonth,
-            this._value.year === this._viewYear && this._value.month === this._viewMonth
-                ? this._value.day
-                : undefined
+            selectedDay
         );
         if (this.getData('range')) {
             this.updateDayGridRange(this._rangeStart, this._rangeEnd);
@@ -318,6 +322,7 @@ class DateTimePanelComponent extends DatePanelComponent {
     }
 
     _onDaySelect(day: number): void {
+        this._hasValue = true;
         const fixedDay = clampDay(this._viewYear, this._viewMonth, day);
         const selectedDate: DateTimeValue = { year: this._viewYear, month: this._viewMonth, day: fixedDay, hour: 0, minute: 0, second: 0 };
 
