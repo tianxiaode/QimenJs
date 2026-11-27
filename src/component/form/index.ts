@@ -35,6 +35,8 @@ export { DatePickerComponent } from './DatePickerComponent';
 export { datepickerCSS } from './datepicker.css';
 export { RangePickerComponent, type RangePickerComponentInstance } from './RangePickerComponent';
 export { rangepickerCSS } from './rangepicker.css';
+export { TimeRangePickerComponent, type TimeRangePickerComponentInstance } from './TimeRangePickerComponent';
+export { timerangepickerCSS } from './timerangepicker.css';
 export { SearchBarComponent, type SearchBarComponentInstance } from './SearchBarComponent';
 export {
     MarkdownEditorComponent,

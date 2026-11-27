@@ -67,6 +67,7 @@ import {
     RadioGroupComponent,
     DatePickerComponent,
     RangePickerComponent,
+    TimeRangePickerComponent,
     SliderComponent,
     TextareaComponent,
     PasswordInputComponent,
@@ -80,6 +81,7 @@ import {
     MinutePanelComponent,
     SecondPanelComponent,
     DateTimePanelComponent,
+    TimePanelComponent,
 } from '@qimenjs/component';
 import {
     PropertyGridComponent,
@@ -139,6 +141,7 @@ CheckboxGroupComponent.register();
 RadioGroupComponent.register();
 DatePickerComponent.register();
 RangePickerComponent.register();
+TimeRangePickerComponent.register();
 SliderComponent.register();
 TextareaComponent.register();
 PasswordInputComponent.register();
@@ -152,3 +155,4 @@ HourPanelComponent.register();
 MinutePanelComponent.register();
 SecondPanelComponent.register();
 DateTimePanelComponent.register();
+TimePanelComponent.register();

@@ -28,3 +28,4 @@ export {
 } from './DatePanelComponent';
 export { datePanelCSS } from './date-panel.css';
 export { renderPreview, type PanelPreviewData } from './panel-preview';
+export { TimePanelComponent, type TimePanelComponentInstance } from './TimePanelComponent';

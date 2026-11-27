@@ -1,0 +1,70 @@
+.q-tpanel {
+    background: var(--q-color-bg, #fff);
+    border: var(--q-border);
+    box-sizing: border-box;
+    padding: 0;
+    user-select: none;
+}
+
+.q-tpanel__nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--q-color-border, #e0e0e0);
+}
+
+.q-tpanel__time-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.q-tpanel__time-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 4px 8px;
+    color: var(--q-color-primary, #0078d4);
+    border-radius: 2px;
+}
+
+.q-tpanel__time-btn:hover {
+    background: var(--q-color-primary-light, #e6f2fa);
+}
+
+.q-tpanel__time-sep {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--q-color-text-secondary, #666);
+}
+
+.q-tpanel__time-group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.q-tpanel__confirm-btn {
+    background: var(--q-color-primary, #0078d4);
+    color: #fff;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.q-tpanel__confirm-btn:hover {
+    opacity: 0.9;
+}
+
+.q-tpanel__body {
+    padding: 8px;
+}
+
+.q-tpanel__panel-view.hidden {
+    display: none;
+}

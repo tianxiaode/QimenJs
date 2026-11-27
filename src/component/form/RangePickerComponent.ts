@@ -1,16 +1,16 @@
 /**
- * RangePickerComponent 范围选择器
+ * RangePickerComponent 日期范围选择器
  *
  * 从 InputComponent 派生，使用单个输入框 + 锚点模式。
  * type='date'：日期范围选择（默认）
- * type='time'：时间范围选择
+ * type='datetime'：日期时间范围选择
  *
  * 交互流程：
  * - 输入框分为左右两个区域（以 ~ 分隔），点击左侧选 start，右侧选 end
  * - 空状态显示占位格式（如 0000-00-00 ~ 0000-00-00）
- * - 选完 start 后自动切到 end 锚点（type='date' 关闭面板，type='time'/'datetime' 需确认）
- * - end 早于 start 时自动交换
- * - 清除按钮重置所有状态
+ * - 选 start 后 end 面板自动禁止 < start 的日期；选 end 后 start 面板禁止 > end 的日期
+ * - clearable 默认 true，清除后解除禁用
+ * - type='date' 选完日期自动关闭面板；type='datetime' 需确认按钮
  *
  * 事件：rangePicker:change / rangePicker:open / rangePicker:close
  *
@@ -35,7 +35,7 @@ import {
 const RangePickerComponentDefs: Definitions = {
     options: {
         placeholder: null,
-        clearable: false,
+        clearable: true,
         showSeconds: true,
         type: 'date',
         minDate: null,
@@ -191,6 +191,16 @@ class RangePickerComponent extends InputComponent {
             ? this._startValue
             : this._endValue ?? this._startValue;
 
+        let panelMinDate = this.getData('minDate');
+        let panelMaxDate = this.getData('maxDate');
+
+        if (this._activeAnchor === 'end' && this._startValue) {
+            panelMinDate = this._startValue;
+        }
+        if (this._activeAnchor === 'start' && this._endValue) {
+            panelMaxDate = this._endValue;
+        }
+
         const panelCmp = new DateTimePanelComponent({
             value: panelInitValue,
             type,
@@ -198,8 +208,8 @@ class RangePickerComponent extends InputComponent {
             showConfirm: type !== 'date',
             showCancel: type !== 'date',
             showSeconds: this.getData('showSeconds') ?? true,
-            minDate: this.getData('minDate'),
-            maxDate: this.getData('maxDate'),
+            minDate: panelMinDate,
+            maxDate: panelMaxDate,
         });
 
         panelCmp.on('change', (ctx: any) => {
@@ -231,16 +241,7 @@ class RangePickerComponent extends InputComponent {
             this._activeAnchor = 'end';
             this._endValue = null;
         } else {
-            const startMs = this._startValue
-                ? new Date(this._startValue.year, this._startValue.month - 1, this._startValue.day).getTime()
-                : 0;
-            const endMs = new Date(selectedValue.year, selectedValue.month - 1, selectedValue.day).getTime();
-            if (this._startValue && endMs < startMs) {
-                this._endValue = this._startValue;
-                this._startValue = selectedValue;
-            } else {
-                this._endValue = selectedValue;
-            }
+            this._endValue = selectedValue;
             this._activeAnchor = 'start';
         }
 
@@ -278,7 +279,6 @@ class RangePickerComponent extends InputComponent {
     _formatPlaceholder(type: string): string {
         const showSeconds = this.getData('showSeconds') ?? true;
         if (type === 'date') return '0000-00-00';
-        if (type === 'time') return showSeconds ? '00:00:00' : '00:00';
         const time = showSeconds ? '00:00:00' : '00:00';
         return `0000-00-00 ${time}`;
     }
@@ -304,9 +304,6 @@ class RangePickerComponent extends InputComponent {
 
         if (type === 'date') {
             return `${y}-${m}-${d}`;
-        }
-        if (type === 'time') {
-            return showSeconds ? `${h}:${min}:${sec}` : `${h}:${min}`;
         }
         const time = showSeconds ? `${h}:${min}:${sec}` : `${h}:${min}`;
         return `${y}-${m}-${d} ${time}`;

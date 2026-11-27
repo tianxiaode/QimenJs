@@ -68,7 +68,7 @@ class RangePickerInteractiveDemo extends Component {
 
 export const RANGEPICKER_DEMO: DemoConfig = {
     title: 'RangePicker',
-    description: '范围选择器，支持日期范围（type=date）和时间范围（type=time），锚点模式两次下拉选择，自动交换',
+    description: '日期范围选择器，支持 type=date/datetime，锚点模式，选 start 后 end 禁止 < start',
     sections: [
         {
             label: '交互式完整体验（date）',
@@ -102,23 +102,18 @@ container.appendChild(picker.el);`,
             },
         },
         {
-            label: '时间范围选择（type: "time"）',
+            label: '日期时间范围选择（type: "datetime"）',
             code: `{ type: 'range-picker', options: {
-    type: 'time',
+    type: 'datetime',
     showSeconds: true,
-    label: '完整时间范围（带秒）',
+    label: '完整日期时间范围',
 } }
-{ type: 'range-picker', options: {
-    type: 'time',
-    showSeconds: false,
-    label: '精确到分钟',
-} }`,
+// type='datetime' — 选完日期后还需选时间，点确认按钮关闭`,
             template: {
                 tag: 'div',
                 style: { display: 'flex', flexDirection: 'column', gap: '12px' },
                 children: [
-                    { type: 'range-picker', options: { type: 'time', showSeconds: true, label: '完整时间范围（带秒）' } },
-                    { type: 'range-picker', options: { type: 'time', showSeconds: false, label: '精确到分钟' } },
+                    { type: 'range-picker', options: { type: 'datetime', showSeconds: true, label: '完整日期时间范围' } },
                 ],
             },
         },
@@ -135,23 +130,6 @@ container.appendChild(picker.el);`,
                 style: { display: 'flex', flexDirection: 'column', gap: '12px' },
                 children: [
                     { type: 'range-picker', options: { type: 'date', rangeStart: new Date('2024-01-15'), rangeEnd: new Date('2024-06-01'), label: '默认2024-01-15 ~ 2024-06-01' } },
-                ],
-            },
-        },
-        {
-            label: '可清除（clearable）',
-            code: `{ type: 'range-picker', options: {
-    type: 'date',
-    clearable: true,
-    label: '可清除的日期范围',
-} }
-// clearable: true — 输入框右侧显示清除按钮
-// 点击清除按钮重置所有状态`,
-            template: {
-                tag: 'div',
-                style: { display: 'flex', flexDirection: 'column', gap: '12px' },
-                children: [
-                    { type: 'range-picker', options: { type: 'date', clearable: true, label: '可清除的日期范围' } },
                 ],
             },
         },
