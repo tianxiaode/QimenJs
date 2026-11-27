@@ -104,6 +104,7 @@ class DateTimePanelComponent extends DatePanelComponent {
         }
 
         if (type === 'time') {
+            this.addCls('hidden', 'dateNav');
             this.addCls('hidden', 'dateView');
             this.addCls('hidden', 'yearArrows');
             this.addCls('hidden', 'monthArrows');

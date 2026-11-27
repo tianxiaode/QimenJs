@@ -283,7 +283,8 @@ class RangePickerComponent extends InputComponent {
     }
 
     _formatRangeValue(type: string): string {
-        if (!this._startValue) return '';
+        if (!this._startValue && !this._endValue) return '~';
+        if (!this._startValue) return `~ ${this._formatSingleValue(this._endValue!, type)}`;
         const start = this._formatSingleValue(this._startValue, type);
         if (!this._endValue) return `${start} ~`;
         const end = this._formatSingleValue(this._endValue, type);
