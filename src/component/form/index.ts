@@ -33,6 +33,8 @@ export {
 export { RadioGroupComponent, type RadioOption } from './RadioGroupComponent';
 export { DatePickerComponent } from './DatePickerComponent';
 export { datepickerCSS } from './datepicker.css';
+export { RangePickerComponent, type RangePickerComponentInstance } from './RangePickerComponent';
+export { rangepickerCSS } from './rangepicker.css';
 export { SearchBarComponent, type SearchBarComponentInstance } from './SearchBarComponent';
 export {
     MarkdownEditorComponent,

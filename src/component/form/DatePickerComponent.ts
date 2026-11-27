@@ -41,7 +41,6 @@ const DatePickerComponentDefs: Definitions = {
         type: 'date',
         minDate: null,
         maxDate: null,
-        range: false,
     },
 } as const;
 
@@ -54,9 +53,6 @@ class DatePickerComponent extends InputComponent {
     _panelCmp: any = null;
     _dropdownIconItem: any = null;
     _onDocumentClick: (e: MouseEvent) => void = () => {};
-    _rangeStart: DateTimeValue | null = null;
-    _rangeEnd: DateTimeValue | null = null;
-    _rangeSelecting: boolean = false;
 
     onAfterInit(): void {
         super.onAfterInit();
@@ -65,9 +61,6 @@ class DatePickerComponent extends InputComponent {
         const fieldItem = this._fieldItem;
         if (fieldItem) {
             fieldItem.inputType = null;
-            if (this.getData('range')) {
-                fieldItem.readonly = true;
-            }
         }
 
         if (this.value) {
@@ -76,12 +69,6 @@ class DatePickerComponent extends InputComponent {
             this._dateValue = null;
         }
         this._originalValue = this._dateValue ? { ...this._dateValue } : null;
-
-        if (this.getData('range')) {
-            this._rangeStart = this._dateValue;
-            this._rangeEnd = null;
-            this._rangeSelecting = false;
-        }
 
         this._mountDropdownIcon();
         this._syncDisplayValue();
@@ -278,14 +265,9 @@ class DatePickerComponent extends InputComponent {
         container.className = 'q-datepicker__dropdown';
 
         const type = this.getData('type') ?? 'date';
-        const isRange = this.getData('range');
-
-        const panelInitValue = isRange
-            ? (this._rangeSelecting ? this._rangeStart : null)
-            : this._dateValue;
 
         const panelCmp = new DateTimePanelComponent({
-            value: panelInitValue,
+            value: this._dateValue,
             type,
             showPrevField: false,
             showConfirm: type !== 'date',
@@ -297,55 +279,11 @@ class DatePickerComponent extends InputComponent {
         });
 
         panelCmp.on('change', (ctx: any) => {
-            const selectedDate = fixDateTime(ctx.data.value);
-
-            if (isRange && type === 'date') {
-                if (!this._rangeSelecting) {
-                    this._rangeStart = selectedDate;
-                    this._rangeEnd = null;
-                    this._rangeSelecting = true;
-                    this._dateValue = selectedDate;
-                    this._syncDisplayValue();
-                    this._closeDropdown();
-                    this.emit('datePicker:change', {
-                        value: dateTimeValueToDate(selectedDate),
-                        rangeStart: selectedDate,
-                        rangeEnd: null,
-                    });
-                } else {
-                    const startTime = new Date(
-                        this._rangeStart!.year,
-                        this._rangeStart!.month - 1,
-                        this._rangeStart!.day
-                    ).getTime();
-                    const endTime = new Date(
-                        selectedDate.year,
-                        selectedDate.month - 1,
-                        selectedDate.day
-                    ).getTime();
-                    if (endTime < startTime) {
-                        this._rangeEnd = this._rangeStart;
-                        this._rangeStart = selectedDate;
-                    } else {
-                        this._rangeEnd = selectedDate;
-                    }
-                    this._rangeSelecting = false;
-                    this._dateValue = this._rangeStart;
-                    this._syncDisplayValue();
-                    this._closeDropdown();
-                    this.emit('datePicker:change', {
-                        value: dateTimeValueToDate(this._rangeStart!),
-                        rangeStart: this._rangeStart,
-                        rangeEnd: this._rangeEnd,
-                    });
-                }
-            } else {
-                this._dateValue = selectedDate;
-                this._syncDisplayValue();
-                if (type === 'date') {
-                    this._closeDropdown();
-                    this.emit('datePicker:change', { value: dateTimeValueToDate(this._dateValue!) });
-                }
+            this._dateValue = fixDateTime(ctx.data.value);
+            this._syncDisplayValue();
+            if (type === 'date') {
+                this._closeDropdown();
+                this.emit('datePicker:change', { value: dateTimeValueToDate(this._dateValue!) });
             }
         });
         panelCmp.on('confirm', (ctx: any) => {
@@ -370,22 +308,14 @@ class DatePickerComponent extends InputComponent {
 
     _onCancel(): void {
         this._dateValue = this._originalValue ? { ...this._originalValue } : null;
-        if (this.getData('range')) {
-            this._rangeStart = this._dateValue;
-            this._rangeEnd = null;
-            this._rangeSelecting = false;
-        }
         this._syncDisplayValue();
         this._closeDropdown();
     }
 
     onClearBtnClick(): void {
         this._dateValue = null;
-        this._rangeStart = null;
-        this._rangeEnd = null;
-        this._rangeSelecting = false;
         this._syncDisplayValue();
-        this.emit('datePicker:change', { value: null, rangeStart: null, rangeEnd: null });
+        this.emit('datePicker:change', { value: null });
         this._toggleClearBtn();
         this._fieldItem?.focus();
     }
@@ -400,22 +330,8 @@ class DatePickerComponent extends InputComponent {
     }
 
     _formatValue(type: string): string {
-        if (this.getData('range')) {
-            return this._formatRangeValue(type);
-        }
-        return this._formatSingleValue(this._dateValue, type);
-    }
-
-    _formatRangeValue(type: string): string {
-        if (!this._rangeStart) return '';
-        const start = this._formatSingleValue(this._rangeStart, type);
-        if (!this._rangeEnd) return `${start} ~`;
-        const end = this._formatSingleValue(this._rangeEnd, type);
-        return `${start} ~ ${end}`;
-    }
-
-    _formatSingleValue(v: DateTimeValue | null, type: string): string {
-        if (!v) return '';
+        if (!this._dateValue) return '';
+        const v = this._dateValue;
         const y = String(v.year).padStart(4, '0');
         const m = String(v.month).padStart(2, '0');
         const d = String(v.day).padStart(2, '0');
@@ -435,12 +351,6 @@ class DatePickerComponent extends InputComponent {
     }
 
     getEventData(_nodeName: string, _eventName: string, _eventType: string): Record<string, any> {
-        if (this.getData('range')) {
-            return {
-                rangeStart: this._rangeStart ? dateTimeValueToDate(this._rangeStart) : null,
-                rangeEnd: this._rangeEnd ? dateTimeValueToDate(this._rangeEnd) : null,
-            };
-        }
         return { value: this._dateValue ? dateTimeValueToDate(this._dateValue) : null };
     }
 
@@ -453,45 +363,14 @@ class DatePickerComponent extends InputComponent {
         } else {
             this._dateValue = null;
         }
-        if (this.getData('range')) {
-            this._rangeStart = this._dateValue;
-            this._rangeEnd = null;
-            this._rangeSelecting = false;
-        }
         this._syncDisplayValue();
     }
 
     getFormValue(): any {
-        if (this.getData('range')) {
-            return {
-                rangeStart: this._rangeStart ? dateTimeValueToDate(this._rangeStart) : null,
-                rangeEnd: this._rangeEnd ? dateTimeValueToDate(this._rangeEnd) : null,
-            };
-        }
         return this._dateValue ? dateTimeValueToDate(this._dateValue) : null;
     }
 
     setFormValue(v: any): void {
-        if (this.getData('range')) {
-            if (v && v.rangeStart) {
-                this._rangeStart = createDateTimeValue(new Date(v.rangeStart));
-                this._dateValue = this._rangeStart;
-                if (v.rangeEnd) {
-                    this._rangeEnd = createDateTimeValue(new Date(v.rangeEnd));
-                    this._rangeSelecting = false;
-                } else {
-                    this._rangeEnd = null;
-                    this._rangeSelecting = true;
-                }
-            } else {
-                this._rangeStart = null;
-                this._rangeEnd = null;
-                this._rangeSelecting = false;
-                this._dateValue = null;
-            }
-            this._syncDisplayValue();
-            return;
-        }
         if (v instanceof Date) {
             this.dateValue = v;
         } else if (v) {

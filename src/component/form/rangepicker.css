@@ -1,0 +1,33 @@
+/* RangePicker 容器 */
+.q-rangepicker .q-input__field {
+    cursor: pointer;
+}
+
+.q-rangepicker--open .q-input__wrapper {
+    border-color: var(--q-color-primary, #0078d4);
+}
+
+/* 下拉浮层 */
+.q-rangepicker__dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1000;
+    margin-top: 2px;
+    background: var(--q-color-bg, #fff);
+    border: var(--q-border);
+    border-radius: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    box-sizing: border-box;
+    padding: 0;
+}
+
+/* 禁用状态 */
+.q-rangepicker.q-input--disabled .q-input__dropdown-icon {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+.q-rangepicker.q-input--disabled .q-input__field {
+    cursor: not-allowed;
+}

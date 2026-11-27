@@ -55,7 +55,7 @@ class DatePickerInteractiveDemo extends Component {
 
 export const DATEPICKER_DEMO = {
     title: 'DatePicker',
-    description: '日期时间选择器，支持 type=date/datetime/time、手动输入、范围选择、minDate/maxDate 约束',
+    description: '日期时间选择器，支持 type=date/datetime/time、手动输入、minDate/maxDate 约束',
     sections: [
         {
             label: '交互式完整体验（datetime）',
@@ -191,27 +191,6 @@ container.appendChild(picker.el);`,
                 style: { display: 'flex', flexDirection: 'column', gap: '12px' },
                 children: [
                     { type: 'date-picker', options: { type: 'date', minDate: { year: 2026, month: 11, day: 10 }, maxDate: { year: 2026, month: 11, day: 20 }, label: '只能选11月10-20日' } },
-                ],
-            },
-        },
-        {
-            label: '日期范围选择（range）',
-            code: `{ type: 'date-picker', options: {
-    type: 'date',
-    range: true,
-    label: '选择日期范围',
-} }
-// range 模式：两次下拉面板选择
-// 第一次打开面板 → 选择起始日期 → 面板关闭，显示 "起始日期 ~"
-// 第二次打开面板 → 选择结束日期 → 面板关闭，显示 "起始日期 ~ 结束日期"
-// 如果结束日期早于起始日期，自动交换
-// range 模式下输入框为只读，只能通过面板选择
-// change 事件携带 rangeStart 和 rangeEnd 字段`,
-            template: {
-                tag: 'div',
-                style: { display: 'flex', flexDirection: 'column', gap: '12px' },
-                children: [
-                    { type: 'date-picker', options: { type: 'date', range: true, label: '选择日期范围' } },
                 ],
             },
         },
