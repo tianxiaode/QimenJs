@@ -180,10 +180,22 @@ class TimeRangePickerComponent extends InputComponent {
             ? this._startValue
             : this._endValue ?? this._startValue;
 
+        let panelMinTime: DateTimeValue | null = null;
+        let panelMaxTime: DateTimeValue | null = null;
+
+        if (this._activeAnchor === 'end' && this._startValue) {
+            panelMinTime = this._startValue;
+        }
+        if (this._activeAnchor === 'start' && this._endValue) {
+            panelMaxTime = this._endValue;
+        }
+
         const panelCmp = new TimePanelComponent({
             value: panelInitValue,
             showSeconds: this.getData('showSeconds') ?? true,
             showConfirm: true,
+            minTime: panelMinTime,
+            maxTime: panelMaxTime,
         });
 
         panelCmp.on('confirm', (ctx: any) => {

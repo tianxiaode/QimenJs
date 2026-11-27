@@ -1,44 +1,61 @@
 .q-tpanel {
+    display: flex;
+    flex-direction: column;
     background: var(--q-color-bg, #fff);
-    border: var(--q-border);
-    box-sizing: border-box;
-    padding: 0;
+    border: 1px solid var(--q-color-border, #e2e8f0);
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 8px;
     user-select: none;
+    font-size: 14px;
+    width: 100%;
+    max-width: 320px;
+    min-height: 260px;
+    box-sizing: border-box;
 }
 
 .q-tpanel__nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--q-color-border, #e0e0e0);
+    padding: 4px 0;
+    gap: 4px;
+    border-bottom: 1px solid var(--q-color-border, #e2e8f0);
+    margin-bottom: 4px;
 }
 
 .q-tpanel__time-nav {
     display: flex;
     align-items: center;
     gap: 2px;
+    flex: 1;
+    justify-content: center;
 }
 
 .q-tpanel__time-btn {
-    background: none;
-    border: none;
+    padding: 2px 6px;
+    border: 1px solid var(--q-color-border, #e2e8f0);
+    border-radius: 4px;
+    background: var(--q-color-bg, #fff);
+    color: var(--q-color-primary, #3b82f6);
     cursor: pointer;
-    font-size: 16px;
-    font-weight: bold;
-    padding: 4px 8px;
-    color: var(--q-color-primary, #0078d4);
-    border-radius: 2px;
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 32px;
+    text-align: center;
+    transition: all 0.15s;
 }
 
 .q-tpanel__time-btn:hover {
-    background: var(--q-color-primary-light, #e6f2fa);
+    border-color: var(--q-color-primary, #3b82f6);
+    background: var(--q-color-bg-hover, #f8fafc);
 }
 
 .q-tpanel__time-sep {
-    font-size: 16px;
-    font-weight: bold;
-    color: var(--q-color-text-secondary, #666);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--q-color-text, #333);
+    padding: 0 2px;
 }
 
 .q-tpanel__time-group {
@@ -48,13 +65,20 @@
 }
 
 .q-tpanel__confirm-btn {
-    background: var(--q-color-primary, #0078d4);
-    color: #fff;
-    padding: 6px 12px;
-    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid transparent;
     border-radius: 2px;
+    background: var(--q-color-primary, #3b82f6);
+    color: #fff;
     cursor: pointer;
     font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s;
 }
 
 .q-tpanel__confirm-btn:hover {
@@ -62,9 +86,26 @@
 }
 
 .q-tpanel__body {
-    padding: 8px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+}
+
+.q-tpanel__panel-view {
+    flex: 1;
+    overflow: visible;
 }
 
 .q-tpanel__panel-view.hidden {
     display: none;
+}
+
+.q-tpanel__time-btn--disabled,
+.q-tpanel__time-btn--disabled:hover {
+    color: var(--q-color-text-disabled, #cbd5e0);
+    border-color: var(--q-color-border, #e2e8f0);
+    background: var(--q-color-bg, #fff);
+    cursor: not-allowed;
+    opacity: 0.5;
 }

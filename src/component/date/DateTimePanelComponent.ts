@@ -262,6 +262,7 @@ class DateTimePanelComponent extends DatePanelComponent {
                 break;
             case 'hour':
                 this.renderHourPanel(value);
+                this._applyHourConstraints();
                 this._onHourPanelComplete = (v: DateTimeValue) => {
                     this._value = { ...this._value, hour: v.hour };
                     this._updateTimeBar();
@@ -327,6 +328,38 @@ class DateTimePanelComponent extends DatePanelComponent {
     onConfirmBtnClick(): void {
         this._syncPanelValues();
         this.emit('confirm', { value: this._value });
+    }
+
+    _applyHourConstraints(): void {
+        const container = this.getNodeEl('hourPanel');
+        if (!container) return;
+
+        const minDate = this.getData('minDate');
+        const maxDate = this.getData('maxDate');
+        if (!minDate && !maxDate) return;
+
+        const value = this._value;
+        const sameAsMinDate = minDate && value.year === minDate.year && value.month === minDate.month && value.day === minDate.day;
+        const sameAsMaxDate = maxDate && value.year === maxDate.year && value.month === maxDate.month && value.day === maxDate.day;
+
+        if (!sameAsMinDate && !sameAsMaxDate) return;
+
+        const cells = container.querySelectorAll('.q-dtpanel__cell') as NodeListOf<HTMLElement>;
+        cells.forEach((cell) => {
+            const hourStr = cell.dataset.value;
+            if (hourStr === undefined) return;
+            const hour = parseInt(hourStr);
+            if (isNaN(hour)) return;
+
+            let disabled = false;
+            if (sameAsMinDate && hour < minDate.hour) disabled = true;
+            if (sameAsMaxDate && hour > maxDate.hour) disabled = true;
+
+            if (disabled) {
+                cell.classList.add('q-dtpanel__cell--disabled');
+                delete cell.dataset.value;
+            }
+        });
     }
 
     _syncPanelValues(): void {

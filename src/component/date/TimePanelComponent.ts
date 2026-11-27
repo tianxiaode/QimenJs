@@ -31,6 +31,8 @@ const TimePanelComponentDefs: Definitions = {
         value: null,
         showSeconds: true,
         showConfirm: true,
+        minTime: null,
+        maxTime: null,
     },
 } as const;
 
@@ -54,12 +56,16 @@ class TimePanelComponent extends Component {
 
     _value: DateTimeValue = createDateTimeValue();
     _currentView: TimeView = 'hour';
+    _minTime: DateTimeValue | null = null;
+    _maxTime: DateTimeValue | null = null;
     _onHourPanelComplete: ((value: DateTimeValue) => void) | null = null;
     _onMinutePanelComplete: ((value: DateTimeValue) => void) | null = null;
     _onSecondPanelComplete: ((value: DateTimeValue) => void) | null = null;
 
     onAfterInit(): void {
         this._value = this.getData('value') ?? createDateTimeValue();
+        this._minTime = this.getData('minTime');
+        this._maxTime = this.getData('maxTime');
 
         const showSeconds = this.getData('showSeconds') ?? true;
         if (!showSeconds) {
@@ -117,6 +123,7 @@ class TimePanelComponent extends Component {
         switch (view) {
             case 'hour':
                 this.renderHourPanel(value);
+                this._applyHourConstraints();
                 this._onHourPanelComplete = (v: DateTimeValue) => {
                     this._value = { ...this._value, hour: v.hour };
                     this._updateTimeBar();
@@ -149,6 +156,28 @@ class TimePanelComponent extends Component {
         if (showSeconds) {
             this.setNodeText(String(this._value.second ?? 0).padStart(2, '0'), 'secondBtn');
         }
+    }
+
+    _applyHourConstraints(): void {
+        const container = this.getNodeEl('hourPanel');
+        if (!container) return;
+
+        const cells = container.querySelectorAll('.q-dtpanel__cell') as NodeListOf<HTMLElement>;
+        cells.forEach((cell) => {
+            const hourStr = cell.dataset.value;
+            if (hourStr === undefined) return;
+            const hour = parseInt(hourStr);
+            if (isNaN(hour)) return;
+
+            let disabled = false;
+            if (this._minTime && hour < this._minTime.hour) disabled = true;
+            if (this._maxTime && hour > this._maxTime.hour) disabled = true;
+
+            if (disabled) {
+                cell.classList.add('q-dtpanel__cell--disabled');
+                delete cell.dataset.value;
+            }
+        });
     }
 
     _syncPanelValues(): void {
