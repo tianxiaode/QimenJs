@@ -250,6 +250,7 @@ class DateTimePanelComponent extends DatePanelComponent {
                     this._value = { ...this._value, year: v.year };
                     this._viewYear = v.year;
                     this._updateLabel();
+                    this._updateDayGrid();
                 };
                 break;
             case 'month':
@@ -258,6 +259,7 @@ class DateTimePanelComponent extends DatePanelComponent {
                     this._value = { ...this._value, month: v.month };
                     this._viewMonth = v.month;
                     this._updateLabel();
+                    this._updateDayGrid();
                 };
                 break;
             case 'hour':

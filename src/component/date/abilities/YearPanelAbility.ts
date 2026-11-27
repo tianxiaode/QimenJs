@@ -118,8 +118,13 @@ export const YearPanelAbility: AbilityDefinition = {
             if (pos === 'thousands') {
                 for (const d of digits.thousands) {
                     col.appendChild(
-                        this._createYearCell(d, pos, 'q-dtpanel__high-btn', 'q-dtpanel__high-btn--active', state)
+                        this._createYearCell(d, pos, 'q-dtpanel__cell', 'q-dtpanel__cell--active', state)
                     );
+                }
+                for (let i = digits.thousands.length; i < 5; i++) {
+                    const placeholder = document.createElement('div');
+                    placeholder.className = 'q-dtpanel__cell q-dtpanel__cell--placeholder';
+                    col.appendChild(placeholder);
                 }
             } else {
                 const nums = digits[pos];

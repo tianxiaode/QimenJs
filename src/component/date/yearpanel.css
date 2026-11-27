@@ -61,6 +61,11 @@
     color: #fff;
 }
 
+.q-dtpanel__cell--placeholder {
+    cursor: default;
+    visibility: hidden;
+}
+
 .q-dtpanel__high-btn {
     display: flex;
     align-items: center;
