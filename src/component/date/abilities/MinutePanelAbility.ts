@@ -66,16 +66,15 @@ export const MinutePanelAbility: AbilityDefinition = {
         if (part === 'tens') {
             state.tensSelected = parseInt(value);
             state.selectingTens = false;
-            this._renderMinuteColumns();
         } else {
             state.onesSelected = parseInt(value);
-            const minute = state.tensSelected * 10 + state.onesSelected;
-            state.value = { ...state.value, minute };
-            this._renderMinuteColumns();
+        }
+        const minute = state.tensSelected * 10 + state.onesSelected;
+        state.value = { ...state.value, minute };
+        this._renderMinuteColumns();
 
-            if (typeof this._onMinutePanelComplete === 'function') {
-                this._onMinutePanelComplete(state.value);
-            }
+        if (typeof this._onMinutePanelComplete === 'function') {
+            this._onMinutePanelComplete(state.value);
         }
     },
 

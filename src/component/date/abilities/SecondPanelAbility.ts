@@ -66,16 +66,15 @@ export const SecondPanelAbility: AbilityDefinition = {
         if (part === 'tens') {
             state.tensSelected = parseInt(value);
             state.selectingTens = false;
-            this._renderSecondColumns();
         } else {
             state.onesSelected = parseInt(value);
-            const second = state.tensSelected * 10 + state.onesSelected;
-            state.value = { ...state.value, second };
-            this._renderSecondColumns();
+        }
+        const second = state.tensSelected * 10 + state.onesSelected;
+        state.value = { ...state.value, second };
+        this._renderSecondColumns();
 
-            if (typeof this._onSecondPanelComplete === 'function') {
-                this._onSecondPanelComplete(state.value);
-            }
+        if (typeof this._onSecondPanelComplete === 'function') {
+            this._onSecondPanelComplete(state.value);
         }
     },
 

@@ -231,8 +231,6 @@ class DateTimePanelComponent extends DatePanelComponent {
         this._currentView = view;
 
         this.addCls('hidden', 'dateView');
-        this.addCls('hidden', 'yearArrows');
-        this.addCls('hidden', 'monthArrows');
         this.addCls('hidden', 'yearPanel');
         this.addCls('hidden', 'monthPanel');
         this.addCls('hidden', 'hourPanel');
