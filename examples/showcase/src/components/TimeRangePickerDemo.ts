@@ -68,7 +68,7 @@ class TimeRangePickerInteractiveDemo extends Component {
 
 export const TIMERANGEPICKER_DEMO: DemoConfig = {
     title: 'TimeRangePicker',
-    description: '时间范围选择器，独立时间面板（不含日期），锚点模式，点击左右区域分别选 start/end',
+    description: '时间范围选择器，双输入框 + ~ 分隔符，独立时间面板（不含日期），点击 start/end 输入框分别选 start/end',
     sections: [
         {
             label: '交互式完整体验',
@@ -77,6 +77,12 @@ export const TIMERANGEPICKER_DEMO: DemoConfig = {
 const picker = new TimeRangePickerComponent({
     showSeconds: true,
     label: '选择时间范围',
+});
+picker.on('timeRangePicker:startChange', ({ rangeStart }) => {
+    console.log('起始时间:', rangeStart);
+});
+picker.on('timeRangePicker:endChange', ({ rangeEnd }) => {
+    console.log('结束时间:', rangeEnd);
 });
 picker.on('timeRangePicker:change', ({ rangeStart, rangeEnd }) => {
     console.log('范围:', rangeStart, '~', rangeEnd);

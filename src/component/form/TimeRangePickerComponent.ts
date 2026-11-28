@@ -1,16 +1,17 @@
 /**
  * TimeRangePickerComponent 时间范围选择器
  *
- * 从 InputComponent 派生，使用单个输入框 + 锚点模式。
+ * 从 InputComponent 派生，使用双输入框 + 锚点模式。
  * 使用独立的 TimePanelComponent（不含日期部分）。
  *
  * 交互流程：
- * - 输入框分为左右两个区域（以 ~ 分隔），点击左侧选 start，右侧选 end
- * - 空状态显示占位格式（00:00 ~ 00:00）
+ * - 两个输入框（start / end），中间以 ~ 分隔
+ * - 点击 start 输入框 → start 面板；点击 end 输入框 → end 面板
+ * - 面板打开时点击另一侧输入框可切换锚点
  * - 选完 start 或 end 后需点确认按钮关闭面板
  * - clearable 默认 true
  *
- * 事件：timeRangePicker:change / timeRangePicker:open / timeRangePicker:close
+ * 事件：timeRangePicker:startChange / timeRangePicker:endChange / timeRangePicker:change / timeRangePicker:open / timeRangePicker:close
  *
  * @example
  * ```ts
@@ -21,13 +22,20 @@
 
 import { InputComponent } from './InputComponent';
 import { TimePanelComponent } from '../date/TimePanelComponent';
+import { InputFieldComponent } from './InputFieldComponent';
 import { Definitions } from '@/composable';
+import { FIELD_ITEM_ORDER } from './constants';
 import './timerangepicker.css';
 import {
     createDateTimeValue,
     dateTimeValueToDate,
     type DateTimeValue,
 } from '@/utils/date';
+
+const RANGE_START_ACTION = 'range-start';
+const RANGE_END_ACTION = 'range-end';
+const SEPARATOR_ORDER = FIELD_ITEM_ORDER + 1;
+const END_FIELD_ORDER = FIELD_ITEM_ORDER + 2;
 
 const TimeRangePickerComponentDefs: Definitions = {
     options: {
@@ -49,15 +57,38 @@ class TimeRangePickerComponent extends InputComponent {
     _panelCmp: any = null;
     _onDocumentClick: (e: MouseEvent) => void = () => {};
 
+    _startFieldItem: any = null;
+    _endFieldItem: any = null;
+    _separatorItem: any = null;
+
+    _initFieldItem(): void {
+        const fieldBodyCmp = this._getFieldBody();
+        if (!fieldBodyCmp || this._startFieldItem) return;
+
+        fieldBodyCmp.addCls('q-input__wrapper');
+
+        this._startFieldItem = fieldBodyCmp.add(
+            { type: InputFieldComponent, action: RANGE_START_ACTION, readonly: true },
+            { order: FIELD_ITEM_ORDER }
+        );
+
+        this._separatorItem = fieldBodyCmp.add(
+            { tag: 'span', classes: 'q-timerangepicker__separator' },
+            { order: SEPARATOR_ORDER }
+        );
+        if (this._separatorItem?.el) {
+            this._separatorItem.el.textContent = '~';
+        }
+
+        this._endFieldItem = fieldBodyCmp.add(
+            { type: InputFieldComponent, action: RANGE_END_ACTION, readonly: true },
+            { order: END_FIELD_ORDER }
+        );
+    }
+
     onAfterInit(): void {
         super.onAfterInit();
         this.addCls('q-timerangepicker');
-
-        const fieldItem = this._fieldItem;
-        if (fieldItem) {
-            fieldItem.inputType = null;
-            fieldItem.readonly = true;
-        }
 
         const rangeStart = this.getData('rangeStart');
         const rangeEnd = this.getData('rangeEnd');
@@ -87,18 +118,20 @@ class TimeRangePickerComponent extends InputComponent {
 
     onFieldItemClick(domEvt?: any): void {
         super.onFieldItemClick(domEvt);
-        if (this._dropdownOpen) return;
 
-        const inputEl = this._fieldItem?.el;
-        if (!inputEl || !domEvt?.data?.originalEvent) {
-            this._openDropdown();
-            return;
+        const action = domEvt?.action;
+        if (action !== RANGE_START_ACTION && action !== RANGE_END_ACTION) return;
+
+        const anchor = action === RANGE_START_ACTION ? 'start' : 'end';
+
+        if (this._dropdownOpen) {
+            if (this._activeAnchor !== anchor) {
+                this._activeAnchor = anchor;
+                this._renderPanel();
+            }
+        } else {
+            this._openDropdown(anchor);
         }
-
-        const rect = inputEl.getBoundingClientRect();
-        const clickX = (domEvt.data.originalEvent as MouseEvent).clientX - rect.left;
-        const anchor = clickX < rect.width / 2 ? 'start' : 'end';
-        this._openDropdown(anchor);
     }
 
     onClearBtnClick(): void {
@@ -108,7 +141,7 @@ class TimeRangePickerComponent extends InputComponent {
         this._syncDisplayValue();
         this.emit('timeRangePicker:change', { rangeStart: null, rangeEnd: null });
         this._toggleClearBtn();
-        this._fieldItem?.focus();
+        this._startFieldItem?.focus();
     }
 
     _openDropdown(anchor?: 'start' | 'end'): void {
@@ -126,8 +159,6 @@ class TimeRangePickerComponent extends InputComponent {
             this._activeAnchor = 'end';
         } else {
             this._activeAnchor = 'start';
-            this._startValue = null;
-            this._endValue = null;
         }
 
         this.toggleCls('q-timerangepicker--open', true);
@@ -178,7 +209,7 @@ class TimeRangePickerComponent extends InputComponent {
 
         const panelInitValue = this._activeAnchor === 'start'
             ? this._startValue
-            : this._endValue ?? this._startValue;
+            : this._endValue;
 
         let panelMinTime: DateTimeValue | null = null;
         let panelMaxTime: DateTimeValue | null = null;
@@ -217,7 +248,8 @@ class TimeRangePickerComponent extends InputComponent {
     }
 
     _applySelection(selectedValue: DateTimeValue): void {
-        if (this._activeAnchor === 'start') {
+        const isStart = this._activeAnchor === 'start';
+        if (isStart) {
             this._startValue = selectedValue;
             this._activeAnchor = 'end';
         } else {
@@ -227,18 +259,32 @@ class TimeRangePickerComponent extends InputComponent {
 
         this._syncDisplayValue();
 
-        this.emit('timeRangePicker:change', {
-            rangeStart: this._startValue ? dateTimeValueToDate(this._startValue) : null,
-            rangeEnd: this._endValue ? dateTimeValueToDate(this._endValue) : null,
-        });
+        const rangeStart = this._startValue ? dateTimeValueToDate(this._startValue) : null;
+        const rangeEnd = this._endValue ? dateTimeValueToDate(this._endValue) : null;
+
+        if (isStart) {
+            this.emit('timeRangePicker:startChange', { rangeStart });
+        } else {
+            this.emit('timeRangePicker:endChange', { rangeEnd });
+        }
+        this.emit('timeRangePicker:change', { rangeStart, rangeEnd });
     }
 
     _syncDisplayValue(): void {
-        const fieldItem = this._fieldItem;
-        if (!fieldItem) return;
-        const text = this._formatRangeValue();
-        fieldItem.value = text;
-        this._value = text;
+        const placeholder = this._formatPlaceholder();
+
+        if (this._startFieldItem) {
+            this._startFieldItem.value = this._startValue
+                ? this._formatSingleValue(this._startValue)
+                : placeholder;
+        }
+        if (this._endFieldItem) {
+            this._endFieldItem.value = this._endValue
+                ? this._formatSingleValue(this._endValue)
+                : placeholder;
+        }
+
+        this._value = this._formatRangeValue();
         this._toggleClearBtn();
     }
 
@@ -263,6 +309,12 @@ class TimeRangePickerComponent extends InputComponent {
         const sec = String(v.second ?? 0).padStart(2, '0');
         const showSeconds = this.getData('showSeconds') ?? true;
         return showSeconds ? `${h}:${min}:${sec}` : `${h}:${min}`;
+    }
+
+    _toggleClearBtn(): void {
+        if (!this._clearBtnItem) return;
+        const hasValue = !!this._startValue || !!this._endValue;
+        this._clearBtnItem.el.classList.toggle('hidden', !hasValue);
     }
 
     getEventData(_nodeName: string, _eventName: string, _eventType: string): Record<string, any> {

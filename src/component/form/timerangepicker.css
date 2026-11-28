@@ -1,6 +1,15 @@
 /* TimeRangePicker 容器 */
 .q-timerangepicker .q-input__field {
     cursor: pointer;
+    text-align: center;
+}
+
+.q-timerangepicker__separator {
+    flex-shrink: 0;
+    padding: 0 4px;
+    color: var(--q-color-text-secondary, #666);
+    user-select: none;
+    font-size: var(--q-input-field-font-size);
 }
 
 .q-timerangepicker--open .q-input__wrapper {

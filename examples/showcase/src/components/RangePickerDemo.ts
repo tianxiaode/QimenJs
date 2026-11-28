@@ -68,7 +68,7 @@ class RangePickerInteractiveDemo extends Component {
 
 export const RANGEPICKER_DEMO: DemoConfig = {
     title: 'RangePicker',
-    description: '日期范围选择器，支持 type=date/datetime，锚点模式，选 start 后 end 禁止 < start',
+    description: '日期范围选择器，双输入框 + ~ 分隔符，支持 type=date/datetime，选 start 后 end 禁止 < start',
     sections: [
         {
             label: '交互式完整体验（date）',
@@ -77,6 +77,12 @@ export const RANGEPICKER_DEMO: DemoConfig = {
 const picker = new RangePickerComponent({
     type: 'date',
     label: '选择日期范围',
+});
+picker.on('rangePicker:startChange', ({ rangeStart }) => {
+    console.log('起始日期:', rangeStart);
+});
+picker.on('rangePicker:endChange', ({ rangeEnd }) => {
+    console.log('结束日期:', rangeEnd);
 });
 picker.on('rangePicker:change', ({ rangeStart, rangeEnd }) => {
     console.log('范围:', rangeStart, '~', rangeEnd);

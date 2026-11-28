@@ -1,18 +1,19 @@
 /**
  * RangePickerComponent 日期范围选择器
  *
- * 从 InputComponent 派生，使用单个输入框 + 锚点模式。
+ * 从 InputComponent 派生，使用双输入框 + 锚点模式。
  * type='date'：日期范围选择（默认）
  * type='datetime'：日期时间范围选择
  *
  * 交互流程：
- * - 输入框分为左右两个区域（以 ~ 分隔），点击左侧选 start，右侧选 end
- * - 空状态显示占位格式（如 0000-00-00 ~ 0000-00-00）
+ * - 两个输入框（start / end），中间以 ~ 分隔
+ * - 点击 start 输入框 → start 面板；点击 end 输入框 → end 面板
+ * - 面板打开时点击另一侧输入框可切换锚点
  * - 选 start 后 end 面板自动禁止 < start 的日期；选 end 后 start 面板禁止 > end 的日期
- * - clearable 默认 true，清除后解除禁用
+ * - clearable 默认 true，清除后解除禁制
  * - type='date' 选完日期自动关闭面板；type='datetime' 需确认按钮
  *
- * 事件：rangePicker:change / rangePicker:open / rangePicker:close
+ * 事件：rangePicker:startChange / rangePicker:endChange / rangePicker:change / rangePicker:open / rangePicker:close
  *
  * @example
  * ```ts
@@ -23,7 +24,9 @@
 
 import { InputComponent } from './InputComponent';
 import { DateTimePanelComponent } from '../date/DateTimePanelComponent';
+import { InputFieldComponent } from './InputFieldComponent';
 import { Definitions } from '@/composable';
+import { FIELD_ITEM_ORDER } from './constants';
 import './rangepicker.css';
 import {
     createDateTimeValue,
@@ -31,6 +34,11 @@ import {
     fixDateTime,
     type DateTimeValue,
 } from '@/utils/date';
+
+const RANGE_START_ACTION = 'range-start';
+const RANGE_END_ACTION = 'range-end';
+const SEPARATOR_ORDER = FIELD_ITEM_ORDER + 1;
+const END_FIELD_ORDER = FIELD_ITEM_ORDER + 2;
 
 const RangePickerComponentDefs: Definitions = {
     options: {
@@ -57,15 +65,38 @@ class RangePickerComponent extends InputComponent {
     _panelCmp: any = null;
     _onDocumentClick: (e: MouseEvent) => void = () => {};
 
+    _startFieldItem: any = null;
+    _endFieldItem: any = null;
+    _separatorItem: any = null;
+
+    _initFieldItem(): void {
+        const fieldBodyCmp = this._getFieldBody();
+        if (!fieldBodyCmp || this._startFieldItem) return;
+
+        fieldBodyCmp.addCls('q-input__wrapper');
+
+        this._startFieldItem = fieldBodyCmp.add(
+            { type: InputFieldComponent, action: RANGE_START_ACTION, readonly: true },
+            { order: FIELD_ITEM_ORDER }
+        );
+
+        this._separatorItem = fieldBodyCmp.add(
+            { tag: 'span', classes: 'q-rangepicker__separator' },
+            { order: SEPARATOR_ORDER }
+        );
+        if (this._separatorItem?.el) {
+            this._separatorItem.el.textContent = '~';
+        }
+
+        this._endFieldItem = fieldBodyCmp.add(
+            { type: InputFieldComponent, action: RANGE_END_ACTION, readonly: true },
+            { order: END_FIELD_ORDER }
+        );
+    }
+
     onAfterInit(): void {
         super.onAfterInit();
         this.addCls('q-rangepicker');
-
-        const fieldItem = this._fieldItem;
-        if (fieldItem) {
-            fieldItem.inputType = null;
-            fieldItem.readonly = true;
-        }
 
         const rangeStart = this.getData('rangeStart');
         const rangeEnd = this.getData('rangeEnd');
@@ -99,18 +130,20 @@ class RangePickerComponent extends InputComponent {
 
     onFieldItemClick(domEvt?: any): void {
         super.onFieldItemClick(domEvt);
-        if (this._dropdownOpen) return;
 
-        const inputEl = this._fieldItem?.el;
-        if (!inputEl || !domEvt?.data?.originalEvent) {
-            this._openDropdown();
-            return;
+        const action = domEvt?.action;
+        if (action !== RANGE_START_ACTION && action !== RANGE_END_ACTION) return;
+
+        const anchor = action === RANGE_START_ACTION ? 'start' : 'end';
+
+        if (this._dropdownOpen) {
+            if (this._activeAnchor !== anchor) {
+                this._activeAnchor = anchor;
+                this._renderPanel();
+            }
+        } else {
+            this._openDropdown(anchor);
         }
-
-        const rect = inputEl.getBoundingClientRect();
-        const clickX = (domEvt.data.originalEvent as MouseEvent).clientX - rect.left;
-        const anchor = clickX < rect.width / 2 ? 'start' : 'end';
-        this._openDropdown(anchor);
     }
 
     onClearBtnClick(): void {
@@ -120,7 +153,7 @@ class RangePickerComponent extends InputComponent {
         this._syncDisplayValue();
         this.emit('rangePicker:change', { rangeStart: null, rangeEnd: null });
         this._toggleClearBtn();
-        this._fieldItem?.focus();
+        this._startFieldItem?.focus();
     }
 
     _openDropdown(anchor?: 'start' | 'end'): void {
@@ -138,8 +171,6 @@ class RangePickerComponent extends InputComponent {
             this._activeAnchor = 'end';
         } else {
             this._activeAnchor = 'start';
-            this._startValue = null;
-            this._endValue = null;
         }
 
         this.toggleCls('q-rangepicker--open', true);
@@ -191,7 +222,7 @@ class RangePickerComponent extends InputComponent {
         const type = this.getData('type') ?? 'date';
         const panelInitValue = this._activeAnchor === 'start'
             ? this._startValue
-            : this._endValue ?? this._startValue;
+            : this._endValue;
 
         let panelMinDate = this.getData('minDate');
         let panelMaxDate = this.getData('maxDate');
@@ -240,7 +271,8 @@ class RangePickerComponent extends InputComponent {
     }
 
     _applySelection(selectedValue: DateTimeValue): void {
-        if (this._activeAnchor === 'start') {
+        const isStart = this._activeAnchor === 'start';
+        if (isStart) {
             this._startValue = selectedValue;
             this._activeAnchor = 'end';
         } else {
@@ -255,10 +287,15 @@ class RangePickerComponent extends InputComponent {
             this._closeDropdown();
         }
 
-        this.emit('rangePicker:change', {
-            rangeStart: this._startValue ? dateTimeValueToDate(this._startValue) : null,
-            rangeEnd: this._endValue ? dateTimeValueToDate(this._endValue) : null,
-        });
+        const rangeStart = this._startValue ? dateTimeValueToDate(this._startValue) : null;
+        const rangeEnd = this._endValue ? dateTimeValueToDate(this._endValue) : null;
+
+        if (isStart) {
+            this.emit('rangePicker:startChange', { rangeStart });
+        } else {
+            this.emit('rangePicker:endChange', { rangeEnd });
+        }
+        this.emit('rangePicker:change', { rangeStart, rangeEnd });
     }
 
     _onCancel(): void {
@@ -270,12 +307,21 @@ class RangePickerComponent extends InputComponent {
     }
 
     _syncDisplayValue(): void {
-        const fieldItem = this._fieldItem;
-        if (!fieldItem) return;
         const type = this.getData('type') ?? 'date';
-        const text = this._formatRangeValue(type);
-        fieldItem.value = text;
-        this._value = text;
+        const placeholder = this._formatPlaceholder(type);
+
+        if (this._startFieldItem) {
+            this._startFieldItem.value = this._startValue
+                ? this._formatSingleValue(this._startValue, type)
+                : placeholder;
+        }
+        if (this._endFieldItem) {
+            this._endFieldItem.value = this._endValue
+                ? this._formatSingleValue(this._endValue, type)
+                : placeholder;
+        }
+
+        this._value = this._formatRangeValue(type);
         this._toggleClearBtn();
     }
 
@@ -310,6 +356,12 @@ class RangePickerComponent extends InputComponent {
         }
         const time = showSeconds ? `${h}:${min}:${sec}` : `${h}:${min}`;
         return `${y}-${m}-${d} ${time}`;
+    }
+
+    _toggleClearBtn(): void {
+        if (!this._clearBtnItem) return;
+        const hasValue = !!this._startValue || !!this._endValue;
+        this._clearBtnItem.el.classList.toggle('hidden', !hasValue);
     }
 
     getEventData(_nodeName: string, _eventName: string, _eventType: string): Record<string, any> {
