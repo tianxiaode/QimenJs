@@ -1,7 +1,15 @@
-/* RangePicker 容器 */
+/* RangePicker 容器 — fieldBody 需 flex 布局（原 ContainerComponent 提供，模板化后需显式声明） */
+.q-rangepicker .q-formfield__wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .q-rangepicker .q-input__field {
     cursor: pointer;
     text-align: center;
+    max-width: 220px;
+    padding-right: 12px !important;
 }
 
 .q-rangepicker__separator {
