@@ -220,7 +220,6 @@ class TimeRangePickerComponent extends InputComponent {
         if (this._activeAnchor === 'start') {
             this._startValue = selectedValue;
             this._activeAnchor = 'end';
-            this._endValue = null;
         } else {
             this._endValue = selectedValue;
             this._activeAnchor = 'start';
