@@ -132,6 +132,7 @@ class TimePanelComponent extends Component {
                 break;
             case 'minute':
                 this.renderMinutePanel(value);
+                this._applyMinuteConstraints();
                 this._onMinutePanelComplete = (v: DateTimeValue) => {
                     this._value = { ...this._value, minute: v.minute };
                     this._updateTimeBar();
@@ -140,6 +141,7 @@ class TimePanelComponent extends Component {
                 break;
             case 'second':
                 this.renderSecondPanel(value);
+                this._applySecondConstraints();
                 this._onSecondPanelComplete = (v: DateTimeValue) => {
                     this._value = { ...this._value, second: v.second };
                     this._updateTimeBar();
@@ -174,6 +176,81 @@ class TimePanelComponent extends Component {
             if (this._maxTime && hour > this._maxTime.hour) disabled = true;
 
             if (disabled) {
+                cell.classList.add('q-dtpanel__cell--disabled');
+                delete cell.dataset.value;
+            }
+        });
+    }
+
+    _applyMinuteConstraints(): void {
+        const container = this.getNodeEl('minutePanel');
+        if (!container) return;
+        if (!this._minTime && !this._maxTime) return;
+
+        const currentHour = this._value.hour;
+        const minMinute = (this._minTime && currentHour === this._minTime.hour) ? this._minTime.minute : -1;
+        const maxMinute = (this._maxTime && currentHour === this._maxTime.hour) ? this._maxTime.minute : 60;
+        if (minMinute < 0 && maxMinute >= 60) return;
+
+        const currentTens = Math.floor(this._value.minute / 10);
+
+        const tensCells = container.querySelectorAll('.q-dtpanel__high-btn[data-digit="tens"]') as NodeListOf<HTMLElement>;
+        tensCells.forEach((cell) => {
+            const tensStr = cell.dataset.value;
+            if (tensStr === undefined) return;
+            const tens = parseInt(tensStr);
+            if (isNaN(tens)) return;
+            if (tens * 10 + 9 < minMinute || tens * 10 > maxMinute) {
+                cell.classList.add('q-dtpanel__high-btn--disabled');
+                delete cell.dataset.value;
+            }
+        });
+
+        const onesCells = container.querySelectorAll('.q-dtpanel__cell[data-digit="ones"]') as NodeListOf<HTMLElement>;
+        onesCells.forEach((cell) => {
+            const onesStr = cell.dataset.value;
+            if (onesStr === undefined) return;
+            const ones = parseInt(onesStr);
+            if (isNaN(ones)) return;
+            if (currentTens * 10 + ones < minMinute || currentTens * 10 + ones > maxMinute) {
+                cell.classList.add('q-dtpanel__cell--disabled');
+                delete cell.dataset.value;
+            }
+        });
+    }
+
+    _applySecondConstraints(): void {
+        const container = this.getNodeEl('secondPanel');
+        if (!container) return;
+        if (!this._minTime && !this._maxTime) return;
+
+        const currentHour = this._value.hour;
+        const currentMinute = this._value.minute;
+        const minSec = (this._minTime && currentHour === this._minTime.hour && currentMinute === this._minTime.minute) ? (this._minTime.second ?? 0) : -1;
+        const maxSec = (this._maxTime && currentHour === this._maxTime.hour && currentMinute === this._maxTime.minute) ? (this._maxTime.second ?? 59) : 60;
+        if (minSec < 0 && maxSec >= 60) return;
+
+        const currentTens = Math.floor((this._value.second ?? 0) / 10);
+
+        const tensCells = container.querySelectorAll('.q-dtpanel__high-btn[data-digit="tens"]') as NodeListOf<HTMLElement>;
+        tensCells.forEach((cell) => {
+            const tensStr = cell.dataset.value;
+            if (tensStr === undefined) return;
+            const tens = parseInt(tensStr);
+            if (isNaN(tens)) return;
+            if (tens * 10 + 9 < minSec || tens * 10 > maxSec) {
+                cell.classList.add('q-dtpanel__high-btn--disabled');
+                delete cell.dataset.value;
+            }
+        });
+
+        const onesCells = container.querySelectorAll('.q-dtpanel__cell[data-digit="ones"]') as NodeListOf<HTMLElement>;
+        onesCells.forEach((cell) => {
+            const onesStr = cell.dataset.value;
+            if (onesStr === undefined) return;
+            const ones = parseInt(onesStr);
+            if (isNaN(ones)) return;
+            if (currentTens * 10 + ones < minSec || currentTens * 10 + ones > maxSec) {
                 cell.classList.add('q-dtpanel__cell--disabled');
                 delete cell.dataset.value;
             }

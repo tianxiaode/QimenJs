@@ -354,3 +354,21 @@
     background: var(--q-color-primary, #3b82f6);
     color: #fff;
 }
+
+.q-dtpanel__cell--disabled {
+    color: var(--q-color-text-disabled, #cbd5e0);
+    cursor: not-allowed;
+}
+
+.q-dtpanel__cell--disabled:hover {
+    background: transparent;
+}
+
+.q-dtpanel__high-btn--disabled {
+    color: var(--q-color-text-disabled, #cbd5e0);
+    cursor: not-allowed;
+}
+
+.q-dtpanel__high-btn--disabled:hover {
+    background: transparent;
+}
