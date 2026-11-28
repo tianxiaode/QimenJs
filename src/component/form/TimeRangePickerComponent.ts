@@ -1,11 +1,13 @@
 /**
  * TimeRangePickerComponent 时间范围选择器
  *
- * 从 InputComponent 派生，使用双输入框 + 锚点模式。
+ * 从 InputComponent 派生，使用双输入框模板 + 节点名称事件绑定。
  * 使用独立的 TimePanelComponent（不含日期部分）。
  *
+ * 模板结构：fieldBody 为普通 div，内含 startField / separator / endField / clearBtn
+ * 事件绑定：domEvents 用节点名称路径（startField / endField / clearBtn）
+ *
  * 交互流程：
- * - 两个输入框（start / end），中间以 ~ 分隔
  * - 点击 start 输入框 → start 面板；点击 end 输入框 → end 面板
  * - 面板打开时点击另一侧输入框可切换锚点
  * - 选完 start 或 end 后需点确认按钮关闭面板
@@ -22,9 +24,9 @@
 
 import { InputComponent } from './InputComponent';
 import { TimePanelComponent } from '../date/TimePanelComponent';
-import { InputFieldComponent } from './InputFieldComponent';
+import { InputInfoGroupComponent } from './InputInfoGroupComponent';
+import type { TemplateDecl, DomEventsMap } from '@qimenjs/component-core';
 import { Definitions } from '@/composable';
-import { FIELD_ITEM_ORDER } from './constants';
 import './timerangepicker.css';
 import {
     createDateTimeValue,
@@ -32,21 +34,60 @@ import {
     type DateTimeValue,
 } from '@/utils/date';
 
-const RANGE_START_ACTION = 'range-start';
-const RANGE_END_ACTION = 'range-end';
-const SEPARATOR_ORDER = FIELD_ITEM_ORDER + 1;
-const END_FIELD_ORDER = FIELD_ITEM_ORDER + 2;
+const TIMERANGEPICKER_TPL: TemplateDecl = {
+    tag: 'div',
+    classes: 'q-formfield',
+    children: [
+        {
+            tag: 'div',
+            name: 'labelGroup',
+            classes: 'q-formfield__label-group hidden',
+            children: [
+                { tag: 'label', name: 'label', classes: 'q-formfield__label' },
+                { tag: 'span', name: 'requiredMark', classes: 'q-formfield__required-mark hidden' },
+                { tag: 'span', name: 'separator', classes: 'q-formfield__separator' },
+            ],
+        },
+        {
+            tag: 'div',
+            name: 'fieldBody',
+            classes: 'q-formfield__wrapper q-input__wrapper',
+            children: [
+                { tag: 'input', name: 'startField', classes: 'q-input__field', attributes: { readonly: 'true' } },
+                { tag: 'span', name: 'rangeSeparator', classes: 'q-timerangepicker__separator', options: { text: '~' } },
+                { tag: 'input', name: 'endField', classes: 'q-input__field', attributes: { readonly: 'true' } },
+                { tag: 'i', name: 'clearBtn', classes: 'q-icon q-close q-input__clear-btn hidden' },
+            ],
+        },
+        { name: 'infoGroup', type: InputInfoGroupComponent },
+    ],
+};
 
 const TimeRangePickerComponentDefs: Definitions = {
     options: {
         placeholder: null,
         clearable: true,
         showSeconds: true,
+        rangeStart: null,
+        rangeEnd: null,
     },
 } as const;
 
 class TimeRangePickerComponent extends InputComponent {
     static type = 'time-range-picker';
+
+    get tpl(): TemplateDecl {
+        return TIMERANGEPICKER_TPL;
+    }
+
+    domEvents: DomEventsMap = {
+        click: [
+            { path: 'startField', handler: 'onStartFieldClick' },
+            { path: 'endField', handler: 'onEndFieldClick' },
+            { path: 'clearBtn', handler: 'onClearBtnClick' },
+        ],
+    };
+
     _startValue: DateTimeValue | null = null;
     _endValue: DateTimeValue | null = null;
     _activeAnchor: 'start' | 'end' = 'start';
@@ -57,33 +98,21 @@ class TimeRangePickerComponent extends InputComponent {
     _panelCmp: any = null;
     _onDocumentClick: (e: MouseEvent) => void = () => {};
 
-    _startFieldItem: any = null;
-    _endFieldItem: any = null;
-    _separatorItem: any = null;
+    _initFieldItem(): void {}
 
-    _initFieldItem(): void {
-        const fieldBodyCmp = this._getFieldBody();
-        if (!fieldBodyCmp || this._startFieldItem) return;
+    _initClearBtn(): void {}
 
-        fieldBodyCmp.addCls('q-input__wrapper');
+    _removeClearBtn(): void {
+        const el = this.getNodeEl('clearBtn');
+        if (el) el.classList.add('hidden');
+    }
 
-        this._startFieldItem = fieldBodyCmp.add(
-            { type: InputFieldComponent, action: RANGE_START_ACTION, readonly: true },
-            { order: FIELD_ITEM_ORDER }
-        );
-
-        this._separatorItem = fieldBodyCmp.add(
-            { tag: 'span', classes: 'q-timerangepicker__separator' },
-            { order: SEPARATOR_ORDER }
-        );
-        if (this._separatorItem?.el) {
-            this._separatorItem.el.textContent = '~';
-        }
-
-        this._endFieldItem = fieldBodyCmp.add(
-            { type: InputFieldComponent, action: RANGE_END_ACTION, readonly: true },
-            { order: END_FIELD_ORDER }
-        );
+    _toggleClearBtn(): void {
+        const el = this.getNodeEl('clearBtn');
+        if (!el) return;
+        const clearable = this.getData('clearable') ?? true;
+        const hasValue = !!this._startValue || !!this._endValue;
+        el.classList.toggle('hidden', !clearable || !hasValue);
     }
 
     onAfterInit(): void {
@@ -116,21 +145,25 @@ class TimeRangePickerComponent extends InputComponent {
         super.onBeforeDispose();
     }
 
-    onFieldItemClick(domEvt?: any): void {
-        super.onFieldItemClick(domEvt);
-
-        const action = domEvt?.action;
-        if (action !== RANGE_START_ACTION && action !== RANGE_END_ACTION) return;
-
-        const anchor = action === RANGE_START_ACTION ? 'start' : 'end';
-
+    onStartFieldClick(): void {
         if (this._dropdownOpen) {
-            if (this._activeAnchor !== anchor) {
-                this._activeAnchor = anchor;
+            if (this._activeAnchor !== 'start') {
+                this._activeAnchor = 'start';
                 this._renderPanel();
             }
         } else {
-            this._openDropdown(anchor);
+            this._openDropdown('start');
+        }
+    }
+
+    onEndFieldClick(): void {
+        if (this._dropdownOpen) {
+            if (this._activeAnchor !== 'end') {
+                this._activeAnchor = 'end';
+                this._renderPanel();
+            }
+        } else {
+            this._openDropdown('end');
         }
     }
 
@@ -141,7 +174,8 @@ class TimeRangePickerComponent extends InputComponent {
         this._syncDisplayValue();
         this.emit('timeRangePicker:change', { rangeStart: null, rangeEnd: null });
         this._toggleClearBtn();
-        this._startFieldItem?.focus();
+        const startEl = this.getNodeEl('startField') as HTMLInputElement | undefined;
+        startEl?.focus();
     }
 
     _openDropdown(anchor?: 'start' | 'end'): void {
@@ -273,13 +307,16 @@ class TimeRangePickerComponent extends InputComponent {
     _syncDisplayValue(): void {
         const placeholder = this._formatPlaceholder();
 
-        if (this._startFieldItem) {
-            this._startFieldItem.value = this._startValue
+        const startEl = this.getNodeEl('startField') as HTMLInputElement | undefined;
+        const endEl = this.getNodeEl('endField') as HTMLInputElement | undefined;
+
+        if (startEl) {
+            startEl.value = this._startValue
                 ? this._formatSingleValue(this._startValue)
                 : placeholder;
         }
-        if (this._endFieldItem) {
-            this._endFieldItem.value = this._endValue
+        if (endEl) {
+            endEl.value = this._endValue
                 ? this._formatSingleValue(this._endValue)
                 : placeholder;
         }
@@ -309,12 +346,6 @@ class TimeRangePickerComponent extends InputComponent {
         const sec = String(v.second ?? 0).padStart(2, '0');
         const showSeconds = this.getData('showSeconds') ?? true;
         return showSeconds ? `${h}:${min}:${sec}` : `${h}:${min}`;
-    }
-
-    _toggleClearBtn(): void {
-        if (!this._clearBtnItem) return;
-        const hasValue = !!this._startValue || !!this._endValue;
-        this._clearBtnItem.el.classList.toggle('hidden', !hasValue);
     }
 
     getEventData(_nodeName: string, _eventName: string, _eventType: string): Record<string, any> {

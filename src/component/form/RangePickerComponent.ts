@@ -1,16 +1,18 @@
 /**
  * RangePickerComponent 日期范围选择器
  *
- * 从 InputComponent 派生，使用双输入框 + 锚点模式。
+ * 从 InputComponent 派生，使用双输入框模板 + 节点名称事件绑定。
  * type='date'：日期范围选择（默认）
  * type='datetime'：日期时间范围选择
  *
+ * 模板结构：fieldBody 为普通 div，内含 startField / separator / endField / clearBtn
+ * 事件绑定：domEvents 用节点名称路径（startField / endField / clearBtn）
+ *
  * 交互流程：
- * - 两个输入框（start / end），中间以 ~ 分隔
  * - 点击 start 输入框 → start 面板；点击 end 输入框 → end 面板
  * - 面板打开时点击另一侧输入框可切换锚点
- * - 选 start 后 end 面板自动禁止 < start 的日期；选 end 后 start 面板禁止 > end 的日期
- * - clearable 默认 true，清除后解除禁制
+ * - 选 start 后 end 面板禁止 < start 的日期；选 end 后 start 面板禁止 > end 的日期
+ * - clearable 默认 true
  * - type='date' 选完日期自动关闭面板；type='datetime' 需确认按钮
  *
  * 事件：rangePicker:startChange / rangePicker:endChange / rangePicker:change / rangePicker:open / rangePicker:close
@@ -24,9 +26,9 @@
 
 import { InputComponent } from './InputComponent';
 import { DateTimePanelComponent } from '../date/DateTimePanelComponent';
-import { InputFieldComponent } from './InputFieldComponent';
+import { InputInfoGroupComponent } from './InputInfoGroupComponent';
+import type { TemplateDecl, DomEventsMap } from '@qimenjs/component-core';
 import { Definitions } from '@/composable';
-import { FIELD_ITEM_ORDER } from './constants';
 import './rangepicker.css';
 import {
     createDateTimeValue,
@@ -35,10 +37,34 @@ import {
     type DateTimeValue,
 } from '@/utils/date';
 
-const RANGE_START_ACTION = 'range-start';
-const RANGE_END_ACTION = 'range-end';
-const SEPARATOR_ORDER = FIELD_ITEM_ORDER + 1;
-const END_FIELD_ORDER = FIELD_ITEM_ORDER + 2;
+const RANGEPICKER_TPL: TemplateDecl = {
+    tag: 'div',
+    classes: 'q-formfield',
+    children: [
+        {
+            tag: 'div',
+            name: 'labelGroup',
+            classes: 'q-formfield__label-group hidden',
+            children: [
+                { tag: 'label', name: 'label', classes: 'q-formfield__label' },
+                { tag: 'span', name: 'requiredMark', classes: 'q-formfield__required-mark hidden' },
+                { tag: 'span', name: 'separator', classes: 'q-formfield__separator' },
+            ],
+        },
+        {
+            tag: 'div',
+            name: 'fieldBody',
+            classes: 'q-formfield__wrapper q-input__wrapper',
+            children: [
+                { tag: 'input', name: 'startField', classes: 'q-input__field', attributes: { readonly: 'true' } },
+                { tag: 'span', name: 'rangeSeparator', classes: 'q-rangepicker__separator', options: { text: '~' } },
+                { tag: 'input', name: 'endField', classes: 'q-input__field', attributes: { readonly: 'true' } },
+                { tag: 'i', name: 'clearBtn', classes: 'q-icon q-close q-input__clear-btn hidden' },
+            ],
+        },
+        { name: 'infoGroup', type: InputInfoGroupComponent },
+    ],
+};
 
 const RangePickerComponentDefs: Definitions = {
     options: {
@@ -55,6 +81,19 @@ const RangePickerComponentDefs: Definitions = {
 
 class RangePickerComponent extends InputComponent {
     static type = 'range-picker';
+
+    get tpl(): TemplateDecl {
+        return RANGEPICKER_TPL;
+    }
+
+    domEvents: DomEventsMap = {
+        click: [
+            { path: 'startField', handler: 'onStartFieldClick' },
+            { path: 'endField', handler: 'onEndFieldClick' },
+            { path: 'clearBtn', handler: 'onClearBtnClick' },
+        ],
+    };
+
     _startValue: DateTimeValue | null = null;
     _endValue: DateTimeValue | null = null;
     _activeAnchor: 'start' | 'end' = 'start';
@@ -65,33 +104,21 @@ class RangePickerComponent extends InputComponent {
     _panelCmp: any = null;
     _onDocumentClick: (e: MouseEvent) => void = () => {};
 
-    _startFieldItem: any = null;
-    _endFieldItem: any = null;
-    _separatorItem: any = null;
+    _initFieldItem(): void {}
 
-    _initFieldItem(): void {
-        const fieldBodyCmp = this._getFieldBody();
-        if (!fieldBodyCmp || this._startFieldItem) return;
+    _initClearBtn(): void {}
 
-        fieldBodyCmp.addCls('q-input__wrapper');
+    _removeClearBtn(): void {
+        const el = this.getNodeEl('clearBtn');
+        if (el) el.classList.add('hidden');
+    }
 
-        this._startFieldItem = fieldBodyCmp.add(
-            { type: InputFieldComponent, action: RANGE_START_ACTION, readonly: true },
-            { order: FIELD_ITEM_ORDER }
-        );
-
-        this._separatorItem = fieldBodyCmp.add(
-            { tag: 'span', classes: 'q-rangepicker__separator' },
-            { order: SEPARATOR_ORDER }
-        );
-        if (this._separatorItem?.el) {
-            this._separatorItem.el.textContent = '~';
-        }
-
-        this._endFieldItem = fieldBodyCmp.add(
-            { type: InputFieldComponent, action: RANGE_END_ACTION, readonly: true },
-            { order: END_FIELD_ORDER }
-        );
+    _toggleClearBtn(): void {
+        const el = this.getNodeEl('clearBtn');
+        if (!el) return;
+        const clearable = this.getData('clearable') ?? true;
+        const hasValue = !!this._startValue || !!this._endValue;
+        el.classList.toggle('hidden', !clearable || !hasValue);
     }
 
     onAfterInit(): void {
@@ -128,21 +155,25 @@ class RangePickerComponent extends InputComponent {
         super.onBeforeDispose();
     }
 
-    onFieldItemClick(domEvt?: any): void {
-        super.onFieldItemClick(domEvt);
-
-        const action = domEvt?.action;
-        if (action !== RANGE_START_ACTION && action !== RANGE_END_ACTION) return;
-
-        const anchor = action === RANGE_START_ACTION ? 'start' : 'end';
-
+    onStartFieldClick(): void {
         if (this._dropdownOpen) {
-            if (this._activeAnchor !== anchor) {
-                this._activeAnchor = anchor;
+            if (this._activeAnchor !== 'start') {
+                this._activeAnchor = 'start';
                 this._renderPanel();
             }
         } else {
-            this._openDropdown(anchor);
+            this._openDropdown('start');
+        }
+    }
+
+    onEndFieldClick(): void {
+        if (this._dropdownOpen) {
+            if (this._activeAnchor !== 'end') {
+                this._activeAnchor = 'end';
+                this._renderPanel();
+            }
+        } else {
+            this._openDropdown('end');
         }
     }
 
@@ -153,7 +184,8 @@ class RangePickerComponent extends InputComponent {
         this._syncDisplayValue();
         this.emit('rangePicker:change', { rangeStart: null, rangeEnd: null });
         this._toggleClearBtn();
-        this._startFieldItem?.focus();
+        const startEl = this.getNodeEl('startField') as HTMLInputElement | undefined;
+        startEl?.focus();
     }
 
     _openDropdown(anchor?: 'start' | 'end'): void {
@@ -310,13 +342,16 @@ class RangePickerComponent extends InputComponent {
         const type = this.getData('type') ?? 'date';
         const placeholder = this._formatPlaceholder(type);
 
-        if (this._startFieldItem) {
-            this._startFieldItem.value = this._startValue
+        const startEl = this.getNodeEl('startField') as HTMLInputElement | undefined;
+        const endEl = this.getNodeEl('endField') as HTMLInputElement | undefined;
+
+        if (startEl) {
+            startEl.value = this._startValue
                 ? this._formatSingleValue(this._startValue, type)
                 : placeholder;
         }
-        if (this._endFieldItem) {
-            this._endFieldItem.value = this._endValue
+        if (endEl) {
+            endEl.value = this._endValue
                 ? this._formatSingleValue(this._endValue, type)
                 : placeholder;
         }
@@ -356,12 +391,6 @@ class RangePickerComponent extends InputComponent {
         }
         const time = showSeconds ? `${h}:${min}:${sec}` : `${h}:${min}`;
         return `${y}-${m}-${d} ${time}`;
-    }
-
-    _toggleClearBtn(): void {
-        if (!this._clearBtnItem) return;
-        const hasValue = !!this._startValue || !!this._endValue;
-        this._clearBtnItem.el.classList.toggle('hidden', !hasValue);
     }
 
     getEventData(_nodeName: string, _eventName: string, _eventType: string): Record<string, any> {
