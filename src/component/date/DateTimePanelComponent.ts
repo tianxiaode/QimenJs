@@ -226,7 +226,6 @@ class DateTimePanelComponent extends DatePanelComponent {
 
     _switchToPanel(view: PanelView): void {
         this._currentView = view;
-        this._hasValue = false;
 
         this.addCls('hidden', 'dateView');
         this.addCls('hidden', 'yearPanel');

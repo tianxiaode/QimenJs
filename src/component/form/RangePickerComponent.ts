@@ -40,6 +40,8 @@ const RangePickerComponentDefs: Definitions = {
         type: 'date',
         minDate: null,
         maxDate: null,
+        rangeStart: null,
+        rangeEnd: null,
     },
 } as const;
 
