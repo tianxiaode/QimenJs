@@ -128,6 +128,7 @@ class TimePanelComponent extends Component {
                     this._value = { ...this._value, hour: v.hour };
                     this._updateTimeBar();
                     this.emit('change', { value: this._value });
+                    this._applyHourConstraints();
                 };
                 break;
             case 'minute':
@@ -137,6 +138,7 @@ class TimePanelComponent extends Component {
                     this._value = { ...this._value, minute: v.minute };
                     this._updateTimeBar();
                     this.emit('change', { value: this._value });
+                    this._applyMinuteConstraints();
                 };
                 break;
             case 'second':
@@ -146,6 +148,7 @@ class TimePanelComponent extends Component {
                     this._value = { ...this._value, second: v.second };
                     this._updateTimeBar();
                     this.emit('change', { value: this._value });
+                    this._applySecondConstraints();
                 };
                 break;
         }

@@ -265,6 +265,7 @@ class DateTimePanelComponent extends DatePanelComponent {
                 this._onHourPanelComplete = (v: DateTimeValue) => {
                     this._value = { ...this._value, hour: v.hour };
                     this._updateTimeBar();
+                    this._applyHourConstraints();
                 };
                 break;
             case 'minute':
@@ -273,6 +274,7 @@ class DateTimePanelComponent extends DatePanelComponent {
                 this._onMinutePanelComplete = (v: DateTimeValue) => {
                     this._value = { ...this._value, minute: v.minute };
                     this._updateTimeBar();
+                    this._applyMinuteConstraints();
                 };
                 break;
             case 'second':
@@ -281,6 +283,7 @@ class DateTimePanelComponent extends DatePanelComponent {
                 this._onSecondPanelComplete = (v: DateTimeValue) => {
                     this._value = { ...this._value, second: v.second };
                     this._updateTimeBar();
+                    this._applySecondConstraints();
                 };
                 break;
         }
