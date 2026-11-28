@@ -100,13 +100,13 @@ class RangePickerComponent extends InputComponent {
         if (this._dropdownOpen) return;
 
         const inputEl = this._fieldItem?.el;
-        if (!inputEl || !domEvt?.domEvent) {
+        if (!inputEl || !domEvt?.data?.originalEvent) {
             this._openDropdown();
             return;
         }
 
         const rect = inputEl.getBoundingClientRect();
-        const clickX = (domEvt.domEvent as MouseEvent).clientX - rect.left;
+        const clickX = (domEvt.data.originalEvent as MouseEvent).clientX - rect.left;
         const anchor = clickX < rect.width / 2 ? 'start' : 'end';
         this._openDropdown(anchor);
     }
