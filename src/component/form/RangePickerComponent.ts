@@ -212,10 +212,12 @@ class RangePickerComponent extends InputComponent {
             maxDate: panelMaxDate,
         });
 
-        panelCmp.on('change', (ctx: any) => {
-            const selectedValue = fixDateTime(ctx.data.value);
-            this._applySelection(selectedValue);
-        });
+        if (type === 'date') {
+            panelCmp.on('change', (ctx: any) => {
+                const selectedValue = fixDateTime(ctx.data.value);
+                this._applySelection(selectedValue);
+            });
+        }
         panelCmp.on('confirm', (ctx: any) => {
             const selectedValue = fixDateTime(ctx.data.value);
             this._applySelection(selectedValue);
