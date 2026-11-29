@@ -21,7 +21,10 @@ export const ValidationAbility = {
             return;
         }
 
-        if (!this.getData('validation')) return;
+        if (!this.getData('validation')) {
+            this.setData('error', '');
+            return;
+        }
 
         const rules = this.getData('validation');
         const ruleList = Array.isArray(rules) ? rules : [rules];
