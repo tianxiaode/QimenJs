@@ -29,3 +29,5 @@ export {
 export { datePanelCSS } from './date-panel.css';
 export { renderPreview, type PanelPreviewData } from './panel-preview';
 export { TimePanelComponent, type TimePanelComponentInstance } from './TimePanelComponent';
+export { WeekPanelComponent, type WeekPanelComponentInstance } from './WeekPanelComponent';
+export { weekPanelCSS } from './weekpanel.css';

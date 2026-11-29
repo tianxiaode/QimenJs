@@ -25,6 +25,8 @@ import { MinutePanelComponent } from '../date/MinutePanelComponent';
 import { SecondPanelComponent } from '../date/SecondPanelComponent';
 import { DateTimePanelComponent } from '../date/DateTimePanelComponent';
 import { TimePanelComponent } from '../date/TimePanelComponent';
+import { WeekPanelComponent } from '../date/WeekPanelComponent';
+import { WeekPickerComponent } from './WeekPickerComponent';
 
 InputComponent.register();
 InputFieldComponent.register();
@@ -53,3 +55,5 @@ MinutePanelComponent.register();
 SecondPanelComponent.register();
 DateTimePanelComponent.register();
 TimePanelComponent.register();
+WeekPanelComponent.register();
+WeekPickerComponent.register();
