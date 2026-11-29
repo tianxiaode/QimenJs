@@ -1,5 +1,6 @@
 import type { AbilityDefinition } from '@/composable';
 import { DomEventsEngine } from '@/component-core/engine';
+import { SYSTEM_EVENTS } from '@/events';
 import { generateCalendarView, type CalendarDay, type DateTimeValue } from '@/utils/date';
 import type { DayGridState } from './types';
 import '../date-panel.css';
@@ -30,6 +31,9 @@ export const DayGridAbility: AbilityDefinition = {
         this._createDayCells();
         this._applyWeekdays();
         this._applyDayGrid();
+
+        this.systemOn(SYSTEM_EVENTS.I18N_MESSAGES_UPDATE, () => this._onDayGridLocaleChange());
+        this.systemOn(SYSTEM_EVENTS.I18N_LOCALE_CHANGE, () => this._onDayGridLocaleChange());
 
         const gridEl = this.getNodeEl('dayGrid');
         if (gridEl) {
@@ -155,6 +159,14 @@ export const DayGridAbility: AbilityDefinition = {
             const idx = (state.startDayOfWeek + i) % 7;
             state.weekdayCells[i].textContent = labels[idx] ?? '';
         }
+    },
+
+    _onDayGridLocaleChange(): void {
+        const state = this.abilityState(STATE_KEY) as DayGridState | undefined;
+        if (!state) return;
+        state.startDayOfWeek = this.i18nConfig?.()?.weekStart ?? 0;
+        this._applyWeekdays();
+        this._applyDayGrid();
     },
 
     _applyDayGrid(): void {
