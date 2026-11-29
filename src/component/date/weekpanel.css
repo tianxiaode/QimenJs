@@ -34,6 +34,7 @@
     border-radius: 2px;
     cursor: pointer;
     font-size: 14px;
+    white-space: nowrap;
     color: var(--q-color-text, #333);
     user-select: none;
 }
