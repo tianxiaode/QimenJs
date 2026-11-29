@@ -32,10 +32,11 @@ class WeekPickerInteractiveDemo extends Component {
 
         const picker = new WeekPickerComponent({
             label: '选择重复日',
+            format: 'bitstring',
         });
         picker.on('weekPicker:change', (ctx: any) => {
-            const value = ctx.data?.value ?? [];
-            this.setNodeText(`当前值: [${value.join(', ')}]`, 'valueDisplay');
+            const value = ctx.data?.value ?? '';
+            this.setNodeText(`当前值: ${JSON.stringify(value)}`, 'valueDisplay');
         });
         container.appendChild(picker.el);
         this._picker = picker;
@@ -52,18 +53,16 @@ class WeekPickerInteractiveDemo extends Component {
 
 export const WEEKPICKER_DEMO: DemoConfig = {
     title: 'WeekPicker',
-    description: '周几下拉多选选择器，点击输入框弹出 WeekPanel，值为数字数组（1=周一 … 7=周日，ISO 8601），支持 rows/labels/clearable',
+    description: '周几下拉多选选择器，点击输入框弹出 WeekPanel，支持 format 选项控制对外值格式（array/bitstring/number/csv），避免前后端值转换',
     sections: [
         {
-            label: '交互式完整体验',
+            label: '交互式完整体验（format: bitstring）',
             code: `import { WeekPickerComponent } from '@/component/form/WeekPickerComponent';
 
-const picker = new WeekPickerComponent({ label: '选择重复日' });
+const picker = new WeekPickerComponent({ label: '选择重复日', format: 'bitstring' });
 picker.on('weekPicker:change', ({ value }) => {
-    console.log('选中:', value); // [1, 3, 5]
+    console.log('选中:', value); // "1010100"
 });
-picker.on('weekPicker:open', () => { console.log('打开'); });
-picker.on('weekPicker:close', () => { console.log('关闭'); });
 container.appendChild(picker.el);`,
             component: WeekPickerInteractiveDemo,
         },
@@ -71,9 +70,7 @@ container.appendChild(picker.el);`,
             label: '基础用法',
             code: `{ type: 'week-picker', options: { label: '选择重复日' } }
 { type: 'week-picker', options: { placeholder: '请选择周几' } }
-// 点击输入框 → 下拉显示 WeekPanel
-// 点击周几格子 → 切换选中/取消，输入框实时更新
-// 点击外部 → 关闭下拉`,
+// 默认 format='array'，值为 [1, 3, 5]（ISO 8601 数字数组）`,
             template: {
                 tag: 'div',
                 style: { display: 'flex', flexDirection: 'column', gap: '12px' },
@@ -84,10 +81,33 @@ container.appendChild(picker.el);`,
             },
         },
         {
+            label: '值格式（format）',
+            code: `// format='array'（默认）→ [1, 3, 5]
+{ type: 'week-picker', options: { format: 'array', value: [1, 3, 5], label: 'array 格式' } }
+
+// format='bitstring' → "1010100"（7位字符串，第1位=周一…第7位=周日）
+{ type: 'week-picker', options: { format: 'bitstring', value: '1010100', label: 'bitstring 格式' } }
+
+// format='number' → 84（位掩码数字，二进制 1010100 = 84）
+{ type: 'week-picker', options: { format: 'number', value: 84, label: 'number 格式' } }
+
+// format='csv' → "1,3,5"（逗号分隔字符串）
+{ type: 'week-picker', options: { format: 'csv', value: '1,3,5', label: 'csv 格式' } }`,
+            template: {
+                tag: 'div',
+                style: { display: 'flex', flexDirection: 'column', gap: '12px' },
+                children: [
+                    { type: 'week-picker', options: { format: 'array', value: [1, 3, 5], label: 'array 格式' } },
+                    { type: 'week-picker', options: { format: 'bitstring', value: '1010100', label: 'bitstring 格式' } },
+                    { type: 'week-picker', options: { format: 'number', value: 84, label: 'number 格式' } },
+                    { type: 'week-picker', options: { format: 'csv', value: '1,3,5', label: 'csv 格式' } },
+                ],
+            },
+        },
+        {
             label: '分行显示（rows）',
             code: `{ type: 'week-picker', options: { rows: 2, label: '两行显示' } }
-{ type: 'week-picker', options: { rows: 4, label: '四行显示' } }
-// rows 传递给内部 WeekPanel，控制下拉面板中周几的排列方式`,
+{ type: 'week-picker', options: { rows: 4, label: '四行显示' } }`,
             template: {
                 tag: 'div',
                 style: { display: 'flex', flexDirection: 'column', gap: '12px' },
@@ -117,7 +137,8 @@ container.appendChild(picker.el);`,
     value: [1, 2, 3, 4, 5],
     label: '默认工作日',
 } }
-// value 为数字数组，1=周一 … 7=周日（ISO 8601）`,
+// value 格式随 format 选项变化：
+// array → [1,2,3,4,5] / bitstring → "1111100" / number → 124 / csv → "1,2,3,4,5"`,
             template: {
                 tag: 'div',
                 style: { display: 'flex', flexDirection: 'column', gap: '12px' },

@@ -3,7 +3,13 @@
  *
  * 从 InputComponent 派生，使用模板 + 节点名称事件绑定。
  * 点击输入框 → 下拉显示 WeekPanelComponent。
- * 值为数字数组（1=周一 … 7=周日，ISO 8601）。
+ * 内部值为数字数组（1=周一 … 7=周日，ISO 8601）。
+ *
+ * format option 控制对外值格式（getFormValue/setFormValue/事件 payload）：
+ * - 'array'（默认）：[1, 3, 5]
+ * - 'bitstring'："1010100"（7位字符串，第1位=周一 … 第7位=周日，0/1）
+ * - 'number'：位掩码数字，如 84（二进制 1010100）
+ * - 'csv'："1,3,5"（逗号分隔字符串）
  *
  * 模板结构：fieldBody 为普通 div，内含 field(input) + clearBtn
  * 事件绑定：domEvents 用节点名称路径（field / clearBtn）
@@ -18,8 +24,8 @@
  *
  * @example
  * ```ts
- * new WeekPickerComponent({ label: '选择重复日' })
- * picker.on('weekPicker:change', ({ value }) => { ... })
+ * new WeekPickerComponent({ label: '选择重复日', format: 'bitstring' })
+ * picker.on('weekPicker:change', ({ value }) => { ... }) // value = "1010100"
  * ```
  */
 
@@ -66,6 +72,7 @@ const WeekPickerComponentDefs: Definitions = {
         rows: 1,
         labels: null,
         value: [],
+        format: 'array',
     },
 } as const;
 
@@ -85,6 +92,7 @@ class WeekPickerComponent extends InputComponent {
 
     _value: number[] = [];
     _labels: string[] = DEFAULT_LABELS;
+    _format: string = 'array';
     _dropdownOpen: boolean = false;
     _panelEl: HTMLElement | null = null;
     _panelCmp: any = null;
@@ -111,8 +119,9 @@ class WeekPickerComponent extends InputComponent {
         super.onAfterInit();
         this.addCls('q-weekpicker');
 
-        this._value = [...(this.getData('value') ?? [])];
+        this._format = this.getData('format') ?? 'array';
         this._labels = this.getData('labels') ?? DEFAULT_LABELS;
+        this._value = this._fromExternalFormat(this.getData('value') ?? []);
 
         this._syncDisplayValue();
         this._applyState();
@@ -134,7 +143,7 @@ class WeekPickerComponent extends InputComponent {
     onClearBtnClick(): void {
         this._value = [];
         this._syncDisplayValue();
-        this.emit('weekPicker:change', { value: [] });
+        this.emit('weekPicker:change', { value: this._toExternalFormat() });
         this._toggleClearBtn();
         const fieldEl = this.getNodeEl('field') as HTMLInputElement | undefined;
         fieldEl?.focus();
@@ -202,7 +211,7 @@ class WeekPickerComponent extends InputComponent {
         panelCmp.on('change', (ctx: any) => {
             this._value = [...(ctx.data.value ?? [])];
             this._syncDisplayValue();
-            this.emit('weekPicker:change', { value: [...this._value] });
+            this.emit('weekPicker:change', { value: this._toExternalFormat() });
         });
 
         if (panelCmp.el) {
@@ -235,20 +244,68 @@ class WeekPickerComponent extends InputComponent {
             .join(', ');
     }
 
-    getEventData(_nodeName: string, _eventName: string, _eventType: string): Record<string, any> {
-        return { value: [...this._value] };
-    }
-
-    getFormValue(): any {
+    _toExternalFormat(): any {
+        const fmt = this._format;
+        if (fmt === 'bitstring') {
+            let bits = '';
+            for (let day = 1; day <= 7; day++) {
+                bits += this._value.includes(day) ? '1' : '0';
+            }
+            return bits;
+        }
+        if (fmt === 'number') {
+            let mask = 0;
+            for (const day of this._value) {
+                if (day >= 1 && day <= 7) {
+                    mask |= (1 << (7 - day));
+                }
+            }
+            return mask;
+        }
+        if (fmt === 'csv') {
+            return this._value.join(',');
+        }
         return [...this._value];
     }
 
-    setFormValue(v: any): void {
+    _fromExternalFormat(v: any): number[] {
+        if (v == null) return [];
         if (Array.isArray(v)) {
-            this._value = [...v];
-        } else {
-            this._value = [];
+            return v.filter((d: any) => typeof d === 'number' && d >= 1 && d <= 7);
         }
+        if (typeof v === 'string') {
+            if (/^[01]{7}$/.test(v)) {
+                const result: number[] = [];
+                for (let i = 0; i < 7; i++) {
+                    if (v[i] === '1') result.push(i + 1);
+                }
+                return result;
+            }
+            const parts = v.split(',').map((s: string) => parseInt(s.trim())).filter((d: number) => !isNaN(d) && d >= 1 && d <= 7);
+            return parts;
+        }
+        if (typeof v === 'number') {
+            const result: number[] = [];
+            for (let day = 1; day <= 7; day++) {
+                if (v & (1 << (7 - day))) {
+                    result.push(day);
+                }
+            }
+            return result;
+        }
+        return [];
+    }
+
+    getEventData(_nodeName: string, _eventName: string, _eventType: string): Record<string, any> {
+        return { value: this._toExternalFormat() };
+    }
+
+    getFormValue(): any {
+        return this._toExternalFormat();
+    }
+
+    setFormValue(v: any): void {
+        this._value = this._fromExternalFormat(v);
         this._syncDisplayValue();
     }
 
