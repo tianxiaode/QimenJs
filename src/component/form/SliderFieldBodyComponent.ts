@@ -31,7 +31,7 @@ class SliderFieldBodyComponent extends Component {
     }
 
     domEvents: DomEventsMap = {
-        pointerdown: [{ path: 'track', handler: '_onTrackPointerDown' }],
+        press: [{ path: 'track', handler: '_onTrackPointerDown' }],
     };
 
     _dragging: boolean = false;

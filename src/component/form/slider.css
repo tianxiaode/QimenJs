@@ -43,7 +43,7 @@
     height: var(--q-slider-thumb-size);
     background: var(--q-slider-thumb-bg);
     border: 2px solid var(--q-slider-thumb-border);
-    border-radius: var(--q-radius-md);
+    border-radius: 50%;
     box-shadow: var(--q-slider-thumb-shadow);
     cursor: var(--q-cursor-grab);
     transition: box-shadow var(--q-slider-transition);
