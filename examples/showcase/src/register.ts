@@ -82,6 +82,8 @@ import {
     SecondPanelComponent,
     DateTimePanelComponent,
     TimePanelComponent,
+    WeekPanelComponent,
+    WeekPickerComponent,
 } from '@qimenjs/component';
 import {
     PropertyGridComponent,
@@ -156,3 +158,5 @@ MinutePanelComponent.register();
 SecondPanelComponent.register();
 DateTimePanelComponent.register();
 TimePanelComponent.register();
+WeekPanelComponent.register();
+WeekPickerComponent.register();

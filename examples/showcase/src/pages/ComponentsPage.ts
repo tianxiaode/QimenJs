@@ -49,6 +49,8 @@ import { CHECKBOX_DEMO, RADIO_DEMO } from '../components/CheckboxRadioDemo';
 import { DATEPICKER_DEMO } from '../components/DatePickerDemo';
 import { RANGEPICKER_DEMO } from '../components/RangePickerDemo';
 import { TIMERANGEPICKER_DEMO } from '../components/TimeRangePickerDemo';
+import { WEEKPANEL_DEMO } from '../components/WeekPanelDemo';
+import { WEEKPICKER_DEMO } from '../components/WeekPickerDemo';
 import { DATEPANEL_DEMO } from '../components/DatePanelDemo';import { YEARPANEL_DEMO } from '../components/YearPanelDemo';
 import { MONTHPANEL_DEMO } from '../components/MonthPanelDemo';
 import { DATEPANEL_DEMO } from '../components/DatePanelDemo';
@@ -93,11 +95,11 @@ const COMPONENT_CATEGORIES = [
     },
     {
         label: '日期',
-        components: ['DatePanel', 'YearPanel', 'MonthPanel', 'HourPanel', 'MinutePanel', 'SecondPanel'],
+        components: ['DatePanel', 'YearPanel', 'MonthPanel', 'HourPanel', 'MinutePanel', 'SecondPanel', 'WeekPanel'],
     },
     {
         label: '表单',
-        components: ['Input', 'Select', 'Switch', 'Checkbox', 'Radio', 'DatePicker', 'RangePicker', 'TimeRangePicker', 'Slider', 'Textarea', 'Form'],
+        components: ['Input', 'Select', 'Switch', 'Checkbox', 'Radio', 'DatePicker', 'RangePicker', 'TimeRangePicker', 'WeekPicker', 'Slider', 'Textarea', 'Form'],
     },
     {
         label: '交互工具',
@@ -160,6 +162,8 @@ const DEMO_MAP: Record<string, DemoConfig> = {
     HourPanel: HOURPANEL_DEMO,
     MinutePanel: MINUTEPANEL_DEMO,
     SecondPanel: SECONDPANEL_DEMO,
+    WeekPanel: WEEKPANEL_DEMO,
+    WeekPicker: WEEKPICKER_DEMO,
     Slider: SLIDER_DEMO,
     Textarea: TEXTAREA_DEMO,
     Form: FORM_DEMO,
