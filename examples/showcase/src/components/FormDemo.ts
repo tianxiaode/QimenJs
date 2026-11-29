@@ -13,14 +13,13 @@ class FormDemoInteractive extends Component {
                     options: {
                         direction: 'vertical',
                         gap: '16px',
-                        cols: 1,
-                        fields: [
-                            { name: 'username', label: '用户名', required: true, defaultValue: '' },
-                            { name: 'email', label: '邮箱', required: true, defaultValue: '' },
-                            { name: 'age', label: '年龄', defaultValue: 18 },
-                            { name: 'dept', label: '部门', defaultValue: '' },
-                            { name: 'bio', label: '个人简介', defaultValue: '' },
-                            { name: 'subscribe', label: '订阅通知', defaultValue: false },
+                        items: [
+                            { type: 'input', fieldName: 'username', label: '用户名', required: true },
+                            { type: 'input', fieldName: 'email', label: '邮箱', required: true },
+                            { type: 'number-input', fieldName: 'age', label: '年龄' },
+                            { type: 'input', fieldName: 'dept', label: '部门' },
+                            { type: 'textarea', fieldName: 'bio', label: '个人简介' },
+                            { type: 'switch', fieldName: 'subscribe', label: '订阅通知' },
                         ],
                     },
                 },
@@ -90,19 +89,17 @@ export const FORM_DEMO: DemoConfig = {
     sections: [
         {
             label: '综合表单（字段配置 + 验证 + 提交）',
-            code: `const form = new FormComponent({
+            code: `{ type: 'form', options: {
     direction: 'vertical',
     gap: '16px',
-    fields: [
-        { name: 'username', label: '用户名', required: true },
-        { name: 'email', label: '邮箱', required: true },
-        { name: 'age', label: '年龄', defaultValue: 18 },
-        { name: 'dept', label: '部门' },
-        { name: 'bio', label: '个人简介' },
-        { name: 'subscribe', label: '订阅通知', defaultValue: false },
+    items: [
+        { type: 'input', fieldName: 'username', label: '用户名', required: true },
+        { type: 'input', fieldName: 'email', label: '邮箱', required: true },
+        { type: 'number-input', fieldName: 'age', label: '年龄' },
+        { type: 'textarea', fieldName: 'bio', label: '个人简介' },
+        { type: 'switch', fieldName: 'subscribe', label: '订阅通知' },
     ],
-});
-
+} }
 // form.values — 收集所有字段值
 // form.errors — 收集所有字段错误
 // form.validateAll() — 验证所有字段
