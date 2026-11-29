@@ -41,6 +41,7 @@ export { RadioGroupComponent } from './form/RadioGroupComponent';
 export { DatePickerComponent } from './form/DatePickerComponent';
 export { RangePickerComponent } from './form/RangePickerComponent';
 export { TimeRangePickerComponent } from './form/TimeRangePickerComponent';
+export { WeekPickerComponent } from './form/WeekPickerComponent';
 export { SliderComponent } from './form/SliderComponent';
 export { TextareaComponent } from './form/TextareaComponent';
 export { PasswordInputComponent } from './form/PasswordInputComponent';
@@ -58,6 +59,7 @@ export { MinutePanelComponent } from './date/MinutePanelComponent';
 export { SecondPanelComponent } from './date/SecondPanelComponent';
 export { DateTimePanelComponent } from './date/DateTimePanelComponent';
 export { TimePanelComponent } from './date/TimePanelComponent';
+export { WeekPanelComponent } from './date/WeekPanelComponent';
 
 // 菜单组件
 export { MenuItemComponent } from './menu/MenuItemComponent';
