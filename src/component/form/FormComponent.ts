@@ -71,6 +71,8 @@ interface FieldEntry {
 const bus = EntityEventBus.getInstance();
 
 class FormComponent extends ItemGroupStaticComponent {
+    static type = 'form';
+
     _entityKey: string = '';
     _action: FormAction = 'create';
     _fieldMap: Record<string, FieldEntry> = {};
