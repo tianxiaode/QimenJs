@@ -15,8 +15,8 @@ class FormDemoInteractive extends Component {
                         gap: '16px',
                         items: [
                             { type: 'input', fieldName: 'username', label: '用户名', required: true },
-                            { type: 'input', fieldName: 'email', label: '邮箱', required: true },
-                            { type: 'number-input', fieldName: 'age', label: '年龄' },
+                            { type: 'input', fieldName: 'email', label: '邮箱', required: true, validation: { type: 'format', format: 'email' } },
+                            { type: 'number-input', fieldName: 'age', label: '年龄', validation: { type: 'range', min: 0, max: 150 } },
                             { type: 'input', fieldName: 'dept', label: '部门' },
                             { type: 'textarea', fieldName: 'bio', label: '个人简介' },
                             { type: 'switch', fieldName: 'subscribe', label: '订阅通知' },
@@ -94,8 +94,10 @@ export const FORM_DEMO: DemoConfig = {
     gap: '16px',
     items: [
         { type: 'input', fieldName: 'username', label: '用户名', required: true },
-        { type: 'input', fieldName: 'email', label: '邮箱', required: true },
-        { type: 'number-input', fieldName: 'age', label: '年龄' },
+        { type: 'input', fieldName: 'email', label: '邮箱', required: true,
+          validation: { type: 'format', format: 'email' } },
+        { type: 'number-input', fieldName: 'age', label: '年龄',
+          validation: { type: 'range', min: 0, max: 150 } },
         { type: 'textarea', fieldName: 'bio', label: '个人简介' },
         { type: 'switch', fieldName: 'subscribe', label: '订阅通知' },
     ],

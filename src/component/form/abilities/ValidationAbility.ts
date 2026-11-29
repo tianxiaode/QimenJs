@@ -9,9 +9,10 @@ const isEmptyValue = (v: any): boolean =>
 export const ValidationAbility = {
     _shouldValidate(eventName: string): boolean {
         if (this.getData('required')) return true;
-        if (!this.getData('validation')) return false;
-        if (eventName === this.getData('validateTrigger')) return true;
-        if (this.getData('validateTrigger') === 'blur' && eventName === 'change') return false;
+        if (!this.validation) return false;
+        const trigger = this.validateTrigger ?? 'blur';
+        if (eventName === trigger) return true;
+        if (trigger === 'blur' && eventName === 'change') return false;
         return false;
     },
 
@@ -21,12 +22,12 @@ export const ValidationAbility = {
             return;
         }
 
-        if (!this.getData('validation')) {
+        if (!this.validation) {
             this.setData('error', '');
             return;
         }
 
-        const rules = this.getData('validation');
+        const rules = this.validation;
         const ruleList = Array.isArray(rules) ? rules : [rules];
         const allErrors: any[] = [];
 
