@@ -1,6 +1,6 @@
 import type { AbilityDefinition } from '@/composable';
 import { validate as doValidate } from '@qimenjs/validation';
-import { REQUIRED_ERROR_MESSAGE } from '../constants';
+import { REQUIRED_ERROR_MESSAGE, formatValidationError } from '../constants';
 
 /** 空值判断：''/null/undefined/NaN 视为未填写（0/false 是有效值） */
 const isEmptyValue = (v: any): boolean =>
@@ -39,7 +39,7 @@ export const ValidationAbility = {
 
         this.setData(
             'error',
-            allErrors.length > 0 ? allErrors[0].message || String(allErrors[0]) : ''
+            allErrors.length > 0 ? formatValidationError(allErrors[0]) : ''
         );
     },
 } satisfies AbilityDefinition;

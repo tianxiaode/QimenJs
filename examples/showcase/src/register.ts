@@ -14,6 +14,10 @@ import '@qimenjs/component-core/register';
 // entity 模块注册（触发各 Manager 的 register() 和 DataDispatchCenter 初始化）
 import '@qimenjs/entity';
 
+// 验证处理器注册（format/range/required 等规则才能生效）
+import { bootstrapValidators } from '@qimenjs/validation';
+bootstrapValidators();
+
 // component 包组件按需注册（深路径导入，避免全量打包）
 import {
     ButtonComponent,
