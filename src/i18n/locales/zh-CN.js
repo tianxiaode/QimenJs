@@ -69,6 +69,9 @@ __qimen_i18n_register__('zh-CN', {
         tomorrow: '明天',
         greeting: '你好, {name}',
     },
+    weekPicker: {
+        placeholder: '选择周几',
+    },
     validation: {
         required: '{field}不能为空',
         minLength: '{field}至少{min}个字符',

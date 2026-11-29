@@ -70,6 +70,9 @@ __qimen_i18n_register__('en-US', {
         tomorrow: 'Tomorrow',
         greeting: 'Hello, {name}',
     },
+    weekPicker: {
+        placeholder: 'Select days',
+    },
     validation: {
         required: '{field} is required',
         minLength: '{field} must be at least {min} characters',

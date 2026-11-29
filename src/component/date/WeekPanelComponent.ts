@@ -11,10 +11,10 @@
 import { Component } from '@qimenjs/component-core';
 import type { TemplateDecl, DomEventsMap } from '@qimenjs/component-core';
 import { Definitions } from '@/composable';
+import { SYSTEM_EVENTS } from '@/events';
 import { WEEK_PANEL_TPL } from './week-panel-tpl';
 import './weekpanel.css';
 
-const DEFAULT_LABELS = ['一', '二', '三', '四', '五', '六', '日'];
 const VALID_ROWS = [1, 2, 4, 7];
 
 const WeekPanelComponentDefs: Definitions = {
@@ -39,17 +39,43 @@ class WeekPanelComponent extends Component {
     };
 
     _value: number[] = [];
-    _labels: string[] = DEFAULT_LABELS;
+    _labels: string[] = [];
     _rows: number = 1;
 
     onAfterInit(): void {
         this._value = [...(this.getData('value') ?? [])];
-        this._labels = this.getData('labels') ?? DEFAULT_LABELS;
+        this._labels = this.getData('labels') ?? this._getDefaultLabels();
         this._rows = this.getData('rows') ?? 1;
         if (!VALID_ROWS.includes(this._rows)) {
             this._rows = 1;
         }
+
+        this.systemOn(SYSTEM_EVENTS.I18N_MESSAGES_UPDATE, () => this.onLocaleChange());
+        this.systemOn(SYSTEM_EVENTS.I18N_LOCALE_CHANGE, () => this.onLocaleChange());
+
         this._renderGrid();
+    }
+
+    onLocaleChange(): void {
+        if (!this.getData('labels')) {
+            this._labels = this._getDefaultLabels();
+            this._renderGrid();
+        }
+    }
+
+    _getDefaultLabels(): string[] {
+        const config = this.i18nConfig();
+        const weekdaysShort = config?.weekdaysShort;
+        const weekdays = config?.weekdays;
+        const source = weekdaysShort ?? weekdays;
+        if (source && source.length >= 7) {
+            const result: string[] = [];
+            for (let day = 1; day <= 7; day++) {
+                result.push(source[day % 7]);
+            }
+            return result;
+        }
+        return ['一', '二', '三', '四', '五', '六', '日'];
     }
 
     onGridClick(domEvt: any): void {

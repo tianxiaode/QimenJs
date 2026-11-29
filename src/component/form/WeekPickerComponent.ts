@@ -34,9 +34,9 @@ import { WeekPanelComponent } from '../date/WeekPanelComponent';
 import { InputInfoGroupComponent } from './InputInfoGroupComponent';
 import type { TemplateDecl, DomEventsMap } from '@qimenjs/component-core';
 import { Definitions } from '@/composable';
+import { SYSTEM_EVENTS } from '@/events';
+import { resolveI18nValue } from '@/i18n';
 import './weekpicker.css';
-
-const DEFAULT_LABELS = ['一', '二', '三', '四', '五', '六', '日'];
 
 const WEEKPICKER_TPL: TemplateDecl = {
     tag: 'div',
@@ -91,7 +91,7 @@ class WeekPickerComponent extends InputComponent {
     };
 
     _value: number[] = [];
-    _labels: string[] = DEFAULT_LABELS;
+    _labels: string[] = [];
     _format: string = 'array';
     _dropdownOpen: boolean = false;
     _panelEl: HTMLElement | null = null;
@@ -120,11 +120,36 @@ class WeekPickerComponent extends InputComponent {
         this.addCls('q-weekpicker');
 
         this._format = this.getData('format') ?? 'array';
-        this._labels = this.getData('labels') ?? DEFAULT_LABELS;
+        this._labels = this.getData('labels') ?? this._getDefaultLabels();
         this._value = this._fromExternalFormat(this.getData('value') ?? []);
+
+        this.systemOn(SYSTEM_EVENTS.I18N_MESSAGES_UPDATE, () => this.onLocaleChange());
+        this.systemOn(SYSTEM_EVENTS.I18N_LOCALE_CHANGE, () => this.onLocaleChange());
 
         this._syncDisplayValue();
         this._applyState();
+    }
+
+    onLocaleChange(): void {
+        if (!this.getData('labels')) {
+            this._labels = this._getDefaultLabels();
+            this._syncDisplayValue();
+        }
+    }
+
+    _getDefaultLabels(): string[] {
+        const config = this.i18nConfig();
+        const weekdaysShort = config?.weekdaysShort;
+        const weekdays = config?.weekdays;
+        const source = weekdaysShort ?? weekdays;
+        if (source && source.length >= 7) {
+            const result: string[] = [];
+            for (let day = 1; day <= 7; day++) {
+                result.push(source[day % 7]);
+            }
+            return result;
+        }
+        return ['一', '二', '三', '四', '五', '六', '日'];
     }
 
     onBeforeDispose(): void {
@@ -200,12 +225,12 @@ class WeekPickerComponent extends InputComponent {
         container.className = 'q-weekpicker__dropdown';
 
         const rows = this.getData('rows') ?? 1;
-        const labels = this.getData('labels');
+        const labels = this.getData('labels') ?? this._labels;
 
         const panelCmp = new WeekPanelComponent({
             value: [...this._value],
             rows,
-            ...(labels ? { labels } : {}),
+            labels,
         });
 
         panelCmp.on('change', (ctx: any) => {
@@ -237,7 +262,8 @@ class WeekPickerComponent extends InputComponent {
 
     _formatDisplayValue(): string {
         if (this._value.length === 0) {
-            return this.getData('placeholder') ?? '选择周几';
+            const placeholder = this.getData('placeholder') ?? '@weekPicker.placeholder';
+            return resolveI18nValue(placeholder);
         }
         return this._value
             .map((day) => this._labels[day - 1] ?? String(day))
