@@ -26,6 +26,6 @@ export const FORMFIELD_TPL: TemplateDecl = {
             classes: 'q-formfield__wrapper',
             options: { direction: 'horizontal' },
         },
-        { name: 'infoGroup', type: InputInfoGroupComponent },
+        { name: 'infoGroup', type: InputInfoGroupComponent, classes: 'q-formfield__info' },
     ],
 };
