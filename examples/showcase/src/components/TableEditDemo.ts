@@ -13,7 +13,7 @@ const EDIT_DATA = [
 
 const DEPT_OPTIONS = [
     { label: '技术部', value: '技术部' },
-    { label: '%E5%B8%82%E5%9C%BA%E9%83%A8', value: '市场部' },
+    { label: '市场部', value: '市场部' },
     { label: '管理层', value: '管理层' },
     { label: '财务部', value: '财务部' },
 ];
