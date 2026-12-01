@@ -1,6 +1,7 @@
 import { Component, type TemplateDecl } from '@qimenjs/component-core';
 import type { ColumnMeta, EditType, EditRule } from '../column-types';
 import type { DomEventsMap } from '@qimenjs/component-core';
+import { EventForwarder } from '@qimenjs/component-core';
 import { Definitions } from '@/composable';
 import { ValidationErrorBuilder } from '@/validation';
 import { formatValidationError } from '@/validation/errors';
@@ -145,10 +146,19 @@ class EditOverlayComponent extends Component {
 
         if (key === 'Enter') {
             originalEvent?.preventDefault?.();
-            this.getNodeEl('saveBtn')?.click();
+            this._onSaveClick();
+            if (this._pendingNewValues !== null) {
+                EventForwarder.forward(this, {
+                    entities: 'update',
+                    bridges: ['editSave'],
+                }, {});
+            }
         } else if (key === 'Escape') {
             originalEvent?.preventDefault?.();
-            this.getNodeEl('cancelBtn')?.click();
+            this._onCancelClick();
+            EventForwarder.forward(this, {
+                bridges: ['editCancel'],
+            }, {});
         }
     }
 
