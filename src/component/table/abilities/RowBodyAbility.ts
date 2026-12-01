@@ -231,6 +231,7 @@ export const RowBodyAbility = {
         if (typeof c === 'object' && !Array.isArray(c)) {
             const def = { ...(c as Record<string, any>) };
             if (def.type === 'property-grid') {
+                def.data = rowData;
                 if (!def.fields && def.excludeColumns) {
                     const columns: ColumnMeta[] = this.getData('columnMetas') || [];
                     const shownFields = new Set(columns.map((col: ColumnMeta) => col.field));
