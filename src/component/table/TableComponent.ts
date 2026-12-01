@@ -203,7 +203,8 @@ class TableComponent extends ItemGroupPooledComponent {
         }
         this._lastReflowData = data;
 
-        const items = this._buildItems(data, metas);
+        const sortedData = this._sortState ? this._applySort(data) : data;
+        const items = this._buildItems(sortedData, metas);
         super.setItems(items);
         if (!this.getData('virtualScroll')) {
             this._buildGroupRowMap(items);
@@ -290,6 +291,34 @@ class TableComponent extends ItemGroupPooledComponent {
             this._sortState = { colName, direction };
         }
         this._header?._applySort(colName, direction);
+        if (this._isAfterInit) this._reflow();
+    }
+
+    _applySort(data: any[]): any[] {
+        if (!this._sortState || !this._columnMetaManager) return data;
+        const meta = this._columnMetaManager.get(this._sortState.colName);
+        if (!meta) return data;
+        const field = meta.field;
+        const direction = this._sortState.direction;
+        const sortFn = (a: any, b: any): number => {
+            const av = a?.[field];
+            const bv = b?.[field];
+            if (av == null && bv == null) return 0;
+            if (av == null) return 1;
+            if (bv == null) return -1;
+            if (typeof av === 'number' && typeof bv === 'number') {
+                return direction === 'asc' ? av - bv : bv - av;
+            }
+            const cmp = String(av).localeCompare(String(bv));
+            return direction === 'asc' ? cmp : -cmp;
+        };
+        if (this._isGroupedData(data)) {
+            return data.map(group => ({
+                ...group,
+                groupItems: [...(group.groupItems ?? [])].sort(sortFn),
+            }));
+        }
+        return [...data].sort(sortFn);
     }
 
     _onToggleAll(data: any): void {
