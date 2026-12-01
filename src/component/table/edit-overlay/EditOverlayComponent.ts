@@ -251,7 +251,12 @@ class EditOverlayComponent extends Component {
         const Ctor = this.resolveComponent(componentType);
         if (!Ctor) return;
 
-        const component = new (Ctor as any)({ ...editOptions });
+        const mergedOptions = { ...editOptions };
+        if (editType === 'number' && mergedOptions.controls === undefined) {
+            mergedOptions.controls = false;
+        }
+
+        const component = new (Ctor as any)(mergedOptions);
         if (component.el) cellWrapper.appendChild(component.el);
         this._editors.set(meta.name, { kind: 'framework', component });
     }

@@ -74,6 +74,10 @@
     box-sizing: border-box;
 }
 
+.q-edit-overlay__cell .q-input--number .q-input__field {
+    padding-right: 6px;
+}
+
 .q-edit-overlay__actions {
     position: absolute;
     display: flex;
