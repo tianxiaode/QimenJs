@@ -245,36 +245,159 @@ export type SortDirection = 'asc' | 'desc';
 // ══════════════════════════════════════════════════════════════
 
 /**
- * 格式化预设名 — 映射到 i18n 格式化方法
+ * 格式化预设名 — 简写，映射到 FormatOptions 默认配置
  *
- * | 预设名    | 映射方法                  | 示例              |
- * |-----------|---------------------------|-------------------|
- * | number    | i18n.formatNumber()       | 12345.67          |
- * | integer   | i18n.formatNumber({decimalDigits:0}) | 12345   |
- * | currency  | i18n.formatCurrency()     | ¥12,345.67        |
- * | percent   | i18n.formatNumber() + '%' | 85.5%             |
- * | date      | i18n.formatDate()         | 2025-01-15        |
+ * | 预设名    | 等价 FormatOptions                    | 示例              |
+ * |-----------|---------------------------------------|-------------------|
+ * | number    | { type: 'number' }                    | 12,345.67         |
+ * | integer   | { type: 'number', decimalDigits: 0 }  | 12,346            |
+ * | currency  | { type: 'currency' }                  | ¥12,345.67        |
+ * | percent   | { type: 'percent' }                   | 85.5%             |
+ * | date      | { type: 'date', style: 'short' }      | 2025-01-15        |
  */
 export type FormatPreset = 'number' | 'integer' | 'currency' | 'percent' | 'date';
 
 /**
- * 列格式化 — 预设名或自定义函数
+ * 日期/时间格式 style — 映射到 i18n locale 配置中的 pattern
+ *
+ * | style   | zh-CN date      | en-US date      | zh-CN time  | en-US time  |
+ * |---------|-----------------|-----------------|-------------|-------------|
+ * | short   | yyyy/M/d        | M/d/yyyy        | H:mm        | h:mm a      |
+ * | medium  | yyyy年M月d日     | MMM d, yyyy     | H:mm:ss     | h:mm:ss a   |
+ * | long    | yyyy年M月d日     | MMMM d, yyyy    | H:mm:ss z   | h:mm:ss a z |
+ * | full    | yyyy年M月d日EEEE | EEEE, MMMM d, yyyy | -        | -           |
+ */
+export type DateTimeStyle = 'short' | 'medium' | 'long' | 'full';
+
+/**
+ * 日期格式化选项
+ *
+ * - pattern 优先于 style：pattern 是显式格式字符串（不依赖 locale），style 映射到 i18n locale 配置
+ * - pattern 使用 utils/date/format.ts 的占位符（yyyy/MM/dd/HH/mm/ss 等）
+ * - style 映射到 i18n.formatDate()，输出随 locale 切换变化
+ *
+ * @example
+ * format: { type: 'date', style: 'medium' }     // locale 感知：中文 → 2025年1月15日
+ * format: { type: 'date', pattern: 'yyyy-MM-dd' } // 固定格式：始终 2025-01-15
+ */
+export interface DateFormatOptions {
+    type: 'date';
+    style?: DateTimeStyle;
+    pattern?: string;
+}
+
+/**
+ * 时间格式化选项
+ *
+ * @example
+ * format: { type: 'time' }                        // locale 感知默认：H:mm
+ * format: { type: 'time', style: 'medium' }       // locale 感知：H:mm:ss
+ * format: { type: 'time', pattern: 'HH:mm:ss' }   // 固定格式
+ */
+export interface TimeFormatOptions {
+    type: 'time';
+    style?: DateTimeStyle;
+    pattern?: string;
+}
+
+/**
+ * 日期时间格式化选项 — 同时显示日期和时间
+ *
+ * @example
+ * format: { type: 'datetime', style: 'medium' }           // locale 感知
+ * format: { type: 'datetime', pattern: 'yyyy-MM-dd HH:mm' } // 固定格式
+ */
+export interface DateTimeFormatOptions {
+    type: 'datetime';
+    style?: DateTimeStyle;
+    pattern?: string;
+}
+
+/**
+ * 数字格式化选项
+ *
+ * - pattern 优先于 decimalDigits：pattern 使用 utils/number/format.ts 的格式字符串（0/#/./,/%）
+ * - 无 pattern 时使用 i18n.formatNumber()，输出随 locale 切换变化（千分位/小数点分隔符）
+ *
+ * @example
+ * format: { type: 'number', decimalDigits: 2 }       // locale 感知：12,345.67
+ * format: { type: 'number', pattern: '#,##0.00' }     // 固定格式：12,345.67
+ * format: { type: 'number', pattern: '0.000' }        // 固定格式：12345.670
+ */
+export interface NumberFormatOptions {
+    type: 'number';
+    decimalDigits?: number;
+    pattern?: string;
+}
+
+/**
+ * 货币格式化选项
+ *
+ * - pattern 优先：使用 utils.formatNumber(value, pattern) + 手动添加符号
+ * - 无 pattern 时使用 i18n.formatCurrency()，符号/位置/小数位数从 locale 配置取默认值
+ *
+ * @example
+ * format: { type: 'currency' }                              // locale 感知：¥12,345.67
+ * format: { type: 'currency', symbol: '$', decimalDigits: 0 } // $12,346
+ * format: { type: 'currency', pattern: '#,##0.00', symbol: '€', position: 'suffix' } // 12,345.67€
+ */
+export interface CurrencyFormatOptions {
+    type: 'currency';
+    symbol?: string;
+    position?: 'prefix' | 'suffix';
+    decimalDigits?: number;
+    pattern?: string;
+}
+
+/**
+ * 百分比格式化选项
+ *
+ * @example
+ * format: { type: 'percent' }                       // 85.5%
+ * format: { type: 'percent', decimalDigits: 2 }     // 85.50%
+ * format: { type: 'percent', pattern: '0.00%' }     // 85.50%
+ */
+export interface PercentFormatOptions {
+    type: 'percent';
+    decimalDigits?: number;
+    pattern?: string;
+}
+
+/**
+ * 格式化选项联合类型
+ */
+export type FormatOptions =
+    | DateFormatOptions
+    | TimeFormatOptions
+    | DateTimeFormatOptions
+    | NumberFormatOptions
+    | CurrencyFormatOptions
+    | PercentFormatOptions;
+
+/**
+ * 列格式化 — 预设名、格式化选项对象或自定义函数
  *
  * 编译时写入 cell initConfig，运行时由 TextCell.update() 内应用。
- * 预设名映射到 i18n 格式化方法，自定义函数接收 (value, row) 返回字符串。
  *
  * @example
  * ```ts
- * // 预设
+ * // 预设名（简写）
  * format: 'number'
- * format: 'currency'
+ * format: 'date'
  *
- * // 自定义
+ * // 格式化选项（详细控制）
+ * format: { type: 'date', style: 'medium' }
+ * format: { type: 'datetime', pattern: 'yyyy-MM-dd HH:mm' }
+ * format: { type: 'number', pattern: '#,##0.00' }
+ * format: { type: 'currency', symbol: '$' }
+ * format: { type: 'percent', decimalDigits: 1 }
+ *
+ * // 自定义函数
  * format: (v) => v ? '是' : '否'
  * format: (v, row) => `${row.lastName}${row.firstName}`
  * ```
  */
-export type ColumnFormat = FormatPreset | ((value: any, row: any) => string);
+export type ColumnFormat = FormatPreset | FormatOptions | ((value: any, row: any) => string);
 
 // ══════════════════════════════════════════════════════════════
 // 固定列
