@@ -80,10 +80,9 @@ class DateTimePanelComponent extends DatePanelComponent {
     _onSecondPanelComplete: ((value: DateTimeValue) => void) | null = null;
 
     onAfterInit(): void {
+        this._hasValue = this.getData('value') !== null;
         this.initDayGrid();
         super.onAfterInit();
-
-        this._hasValue = this.getData('value') !== null;
 
         const type = this.getData('type') ?? 'datetime';
 
