@@ -81,6 +81,9 @@
     padding: 0 2px;
     align-items: center;
     z-index: 2;
+    background: var(--q-color-bg, #fff);
+    border-radius: 2px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
 
 .q-edit-overlay__icon-btn {

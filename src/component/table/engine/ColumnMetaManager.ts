@@ -153,6 +153,7 @@ export class ColumnMetaManager {
             editable: def.editable ?? false,
             editType: def.editType ?? 'text',
             editComponent: def.editComponent,
+            editOptions: def.editOptions,
             groupAggregator: def.groupAggregator,
             summary: def.summary,
             cellTpl: def.cellTpl,
