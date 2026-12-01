@@ -58,7 +58,7 @@ const ENTITY_EDIT_COLUMNS: ColumnDefOrGroup[] = [
     { name: 'name', field: 'name', title: '姓名', width: 120, editable: true },
     { name: 'age', field: 'age', title: '年龄', width: 80, align: 'right', editable: true, editType: 'number' },
     { name: 'dept', field: 'dept', title: '部门', width: 120, align: 'center', editable: true, editType: 'select', editOptions: { options: DEPT_OPTIONS } },
-    { name: 'joinDate', field: 'joinDate', title: '入职日期', width: 140, editable: true, editType: 'date' },
+    { name: 'joinDate', field: 'joinDate', title: '入职日期', width: 140, format: 'date', editable: true, editType: 'date' },
     { name: 'salary', field: 'salary', title: '薪资', width: 120, align: 'right', format: 'currency', editable: true, editType: 'number' },
 ];
 

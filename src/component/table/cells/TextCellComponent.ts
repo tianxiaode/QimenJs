@@ -61,8 +61,14 @@ class TextCellComponent extends BaseCellComponent {
                 });
             case 'percent':
                 return `${Number(value).toLocaleString()}%`;
-            case 'date':
-                return new Date(value).toLocaleDateString();
+            case 'date': {
+                const d = value instanceof Date ? value : new Date(value);
+                if (isNaN(d.getTime())) return String(value);
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            }
             default:
                 return String(value);
         }
