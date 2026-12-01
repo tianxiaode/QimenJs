@@ -1,6 +1,7 @@
 import type { AbilityDefinition } from '@/composable';
 import { validate as doValidate } from '@qimenjs/validation';
-import { REQUIRED_ERROR_MESSAGE, formatValidationError } from '../constants';
+import { REQUIRED_ERROR_MESSAGE } from '../constants';
+import { formatValidationError } from '@/validation/errors';
 
 /** 空值判断：''/null/undefined/NaN 视为未填写（0/false 是有效值） */
 const isEmptyValue = (v: any): boolean =>

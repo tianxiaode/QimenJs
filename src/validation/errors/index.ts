@@ -1,4 +1,5 @@
 export * from './codes';
+export * from './messages';
 export * from './builder';
 export * from './ValidationError';
 export * from './DuplicateValidatorError';

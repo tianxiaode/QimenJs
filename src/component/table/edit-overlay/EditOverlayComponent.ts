@@ -3,7 +3,7 @@ import type { ColumnMeta, EditType, EditRule } from '../column-types';
 import type { DomEventsMap } from '@qimenjs/component-core';
 import { Definitions } from '@/composable';
 import { ValidationErrorBuilder } from '@/validation';
-import { t } from '@/i18n';
+import { formatValidationError } from '@/validation/errors';
 import './edit-overlay.css';
 
 const EDIT_TYPE_TO_COMPONENT: Record<Exclude<EditType, 'text' | 'custom'>, string> = {
@@ -169,17 +169,17 @@ class EditOverlayComponent extends Component {
             for (const rule of ruleList) {
                 if (rule.required && (value == null || value === '')) {
                     const err = ValidationErrorBuilder.required(ctx);
-                    errors[meta.name] = `${label}: ${t(err.code, true)}`;
+                    errors[meta.name] = `${label}: ${formatValidationError(err)}`;
                     break;
                 }
                 if (rule.min != null && typeof value === 'number' && value < rule.min) {
                     const err = ValidationErrorBuilder.too_small(rule.min, value, false, ctx);
-                    errors[meta.name] = `${label}: ${t(err.code, true)}`;
+                    errors[meta.name] = `${label}: ${formatValidationError(err)}`;
                     break;
                 }
                 if (rule.max != null && typeof value === 'number' && value > rule.max) {
                     const err = ValidationErrorBuilder.too_large(rule.max, value, false, ctx);
-                    errors[meta.name] = `${label}: ${t(err.code, true)}`;
+                    errors[meta.name] = `${label}: ${formatValidationError(err)}`;
                     break;
                 }
                 if (
@@ -188,17 +188,17 @@ class EditOverlayComponent extends Component {
                     !new RegExp(rule.pattern).test(value)
                 ) {
                     const err = ValidationErrorBuilder.pattern_mismatch(rule.pattern, value, ctx);
-                    errors[meta.name] = `${label}: ${rule.message || t(err.code, true)}`;
+                    errors[meta.name] = `${label}: ${rule.message || formatValidationError(err)}`;
                     break;
                 }
                 if (rule.minLength != null && typeof value === 'string' && value.length < rule.minLength) {
                     const err = ValidationErrorBuilder.too_small(rule.minLength, value.length, false, ctx);
-                    errors[meta.name] = `${label}: ${t(err.code, true)}`;
+                    errors[meta.name] = `${label}: ${formatValidationError(err)}`;
                     break;
                 }
                 if (rule.maxLength != null && typeof value === 'string' && value.length > rule.maxLength) {
                     const err = ValidationErrorBuilder.too_large(rule.maxLength, value.length, false, ctx);
-                    errors[meta.name] = `${label}: ${t(err.code, true)}`;
+                    errors[meta.name] = `${label}: ${formatValidationError(err)}`;
                     break;
                 }
             }
