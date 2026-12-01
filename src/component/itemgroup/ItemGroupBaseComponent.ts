@@ -52,10 +52,10 @@ class ItemGroupBaseComponent extends Component {
         if (!container) return;
         if (value > 1) {
             this.setStyles({ '--q-itemgroup-cols': String(value) }, 'itemContainer');
-            this.addCls('q-itemgroup__items--cols');
+            this.addCls('q-itemgroup__items--cols', 'itemContainer');
         } else {
             this.removeStyles(['--q-itemgroup-cols']);
-            this.removeCls('q-itemgroup__items--cols');
+            this.removeCls('q-itemgroup__items--cols', 'itemContainer');
         }
     }
 

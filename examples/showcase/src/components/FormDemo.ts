@@ -95,6 +95,8 @@ class FormDemoMultiCol extends Component {
                     options: {
                         cols: 2,
                         gap: '16px',
+                        labelWidth: '80px',
+                        defaultItemOption: { labelPosition: 'left' },
                         items: [
                             { type: 'input', fieldName: 'firstName', label: '名', required: true },
                             { type: 'input', fieldName: 'lastName', label: '姓', required: true },
@@ -189,6 +191,8 @@ export const FORM_DEMO: DemoConfig = {
             code: `{ type: 'form', options: {
     cols: 2,
     gap: '16px',
+    labelWidth: '80px',
+    defaultItemOption: { labelPosition: 'left' },
     items: [
         { type: 'input', fieldName: 'firstName', label: '名', required: true },
         { type: 'input', fieldName: 'lastName', label: '姓', required: true },
@@ -203,7 +207,8 @@ export const FORM_DEMO: DemoConfig = {
     ],
 } }
 // cols: 2 — 两列网格布局
-// colSpan: 2 — 该字段占满整行（跨两列）`,
+// colSpan: 2 — 该字段占满整行（跨两列）
+// labelWidth + defaultItemOption.labelPosition: 'left' — 统一左侧标签宽度`,
             component: FormDemoMultiCol,
         },
     ],

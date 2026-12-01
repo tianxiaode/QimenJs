@@ -12,6 +12,12 @@
     gap: var(--q-form-field-gap, 16px);
 }
 
+.q-form__fields.q-itemgroup__items--cols {
+    display: grid;
+    grid-template-columns: repeat(var(--q-itemgroup-cols, 1), 1fr);
+    align-items: start;
+}
+
 .q-form--horizontal .q-form__fields {
     flex-direction: row;
     flex-wrap: wrap;
