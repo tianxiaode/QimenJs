@@ -83,6 +83,80 @@ class FormDemoInteractive extends Component {
     }
 }
 
+class FormDemoMultiCol extends Component {
+    get tpl(): TemplateDecl {
+        return {
+            tag: 'div',
+            classes: 'q-demo__column',
+            children: [
+                {
+                    type: 'form',
+                    name: 'form',
+                    options: {
+                        cols: 2,
+                        gap: '16px',
+                        items: [
+                            { type: 'input', fieldName: 'firstName', label: '名', required: true },
+                            { type: 'input', fieldName: 'lastName', label: '姓', required: true },
+                            { type: 'input', fieldName: 'email', label: '邮箱', colSpan: 2, required: true, validation: { type: 'format', format: 'email' } },
+                            { type: 'input', fieldName: 'phone', label: '电话' },
+                            { type: 'input', fieldName: 'city', label: '城市' },
+                            { type: 'textarea', fieldName: 'address', label: '详细地址', colSpan: 2 },
+                            { type: 'number-input', fieldName: 'age', label: '年龄', validation: { type: 'range', min: 0, max: 150 } },
+                            { type: 'input', fieldName: 'occupation', label: '职业' },
+                            { type: 'switch', fieldName: 'subscribe', label: '订阅通知', colSpan: 2 },
+                        ],
+                    },
+                },
+                {
+                    tag: 'div',
+                    classes: 'q-demo__row',
+                    children: [
+                        { type: 'button', name: 'submitBtn', options: { text: '提交', color: 'primary' } },
+                        { type: 'button', name: 'resetBtn', options: { text: '重置' } },
+                    ],
+                },
+                {
+                    tag: 'div',
+                    name: 'result',
+                    classes: 'q-demo__form-result',
+                },
+            ],
+        };
+    }
+
+    domEvents: DomEventsMap = {
+        click: [
+            { path: 'submitBtn', handler: '_onSubmit' },
+            { path: 'resetBtn', handler: '_onReset' },
+        ],
+    };
+
+    _onSubmit(): void {
+        const form = this.getComponent('form');
+        if (!form) return;
+        const valid = form.validateAll();
+        if (valid) {
+            this._showResult('提交成功', JSON.stringify(form.values, null, 2));
+        } else {
+            this._showResult('验证失败', JSON.stringify(form.errors, null, 2));
+        }
+    }
+
+    _onReset(): void {
+        const form = this.getComponent('form');
+        if (!form) return;
+        form.reset();
+        this._showResult('已重置', '');
+    }
+
+    _showResult(title: string, detail: string): void {
+        const el = this.getNodeEl('result');
+        if (!el) return;
+        el.innerHTML = `<div class="q-demo__form-result-title">${title}</div>${detail ? `<pre class="q-demo__form-result-detail">${detail}</pre>` : ''}`;
+    }
+}
+
 export const FORM_DEMO: DemoConfig = {
     title: 'Form',
     description: '表单容器组件，支持字段配置、验证、提交、重置、数据回填，与 EntityManager 集成',
@@ -111,19 +185,26 @@ export const FORM_DEMO: DemoConfig = {
             component: FormDemoInteractive,
         },
         {
-            label: 'FormField 基础（label/required/labelPosition）',
-            code: `{ type: 'formfield', options: { label: '字段名', labelPosition: 'top' } }
-{ type: 'formfield', options: { label: '字段名', labelPosition: 'left' } }
-{ type: 'formfield', options: { label: '必填', required: true } }`,
-            template: {
-                tag: 'div',
-                style: { display: 'flex', flexDirection: 'column', gap: '12px' },
-                children: [
-                    { type: 'formfield', options: { label: '字段名', labelPosition: 'top' } },
-                    { type: 'formfield', options: { label: '字段名', labelPosition: 'left' } },
-                    { type: 'formfield', options: { label: '必填', required: true } },
-                ],
-            },
+            label: '多列布局（cols + colSpan 跨列）',
+            code: `{ type: 'form', options: {
+    cols: 2,
+    gap: '16px',
+    items: [
+        { type: 'input', fieldName: 'firstName', label: '名', required: true },
+        { type: 'input', fieldName: 'lastName', label: '姓', required: true },
+        // colSpan: 2 占满整行
+        { type: 'input', fieldName: 'email', label: '邮箱',
+          colSpan: 2, required: true,
+          validation: { type: 'format', format: 'email' } },
+        { type: 'input', fieldName: 'phone', label: '电话' },
+        { type: 'input', fieldName: 'city', label: '城市' },
+        { type: 'textarea', fieldName: 'address', label: '详细地址', colSpan: 2 },
+        { type: 'switch', fieldName: 'subscribe', label: '订阅通知', colSpan: 2 },
+    ],
+} }
+// cols: 2 — 两列网格布局
+// colSpan: 2 — 该字段占满整行（跨两列）`,
+            component: FormDemoMultiCol,
         },
     ],
 };
