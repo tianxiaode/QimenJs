@@ -197,7 +197,7 @@ class TableComponent extends ItemGroupPooledComponent {
         const entityItems = this.getEntityItems();
         const data = (explicitEntity && this.hasEntity() && entityItems.length > 0) ? entityItems : (localData ?? []);
         const groupField = this.getData('groupField');
-        const effectiveData = (!this.hasEntity() && groupField) ? this._groupLocalData(data, groupField) : data;
+        const effectiveData = (!explicitEntity && groupField) ? this._groupLocalData(data, groupField) : data;
         const isGrouped = this._isGroupedData(effectiveData);
         const wasGrouped = this._isGroupedData(this._lastReflowData);
         if (wasGrouped !== isGrouped) {
