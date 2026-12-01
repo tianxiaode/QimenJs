@@ -162,6 +162,9 @@ class TableComponent extends ItemGroupPooledComponent {
         const currentColumns = this.getData('columns');
         if (columns !== currentColumns) {
             this.setData('columns', columns, true);
+            if (this._columnMetaManager) {
+                this._columnMetaManager.compile(columns);
+            }
         }
 
         if (!this._columnMetaManager) {
