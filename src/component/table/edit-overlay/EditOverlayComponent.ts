@@ -147,8 +147,9 @@ class EditOverlayComponent extends Component {
             originalEvent?.preventDefault?.();
             this._onSaveClick();
             if (this._pendingNewValues !== null) {
+                const entityKey = this.getData('entityKey');
+                this.entityEmit('update', this.defaultEventData, { source: entityKey });
                 this.componentEmit('editSave', this.defaultEventData);
-                this.entityEmit('update', this.defaultEventData);
             }
         } else if (key === 'Escape') {
             originalEvent?.preventDefault?.();
