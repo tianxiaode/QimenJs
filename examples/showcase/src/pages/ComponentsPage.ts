@@ -51,14 +51,26 @@ import { RANGEPICKER_DEMO } from '../components/RangePickerDemo';
 import { TIMERANGEPICKER_DEMO } from '../components/TimeRangePickerDemo';
 import { WEEKPANEL_DEMO } from '../components/WeekPanelDemo';
 import { WEEKPICKER_DEMO } from '../components/WeekPickerDemo';
-import { DATEPANEL_DEMO } from '../components/DatePanelDemo';import { YEARPANEL_DEMO } from '../components/YearPanelDemo';
-import { MONTHPANEL_DEMO } from '../components/MonthPanelDemo';
 import { DATEPANEL_DEMO } from '../components/DatePanelDemo';
+import { YEARPANEL_DEMO } from '../components/YearPanelDemo';
+import { MONTHPANEL_DEMO } from '../components/MonthPanelDemo';
 import { HOURPANEL_DEMO } from '../components/HourPanelDemo';
 import { MINUTEPANEL_DEMO } from '../components/MinutePanelDemo';
 import { SECONDPANEL_DEMO } from '../components/SecondPanelDemo';
 import { SLIDER_DEMO, TEXTAREA_DEMO } from '../components/SliderTextareaDemo';
 import { FORM_DEMO } from '../components/FormDemo';
+import { STEP_DEMO } from '../components/StepDemo';
+import { TIMELINE_DEMO } from '../components/TimelineDemo';
+import { RATING_DEMO } from '../components/RatingDemo';
+import { ONE_TIME_PASSWORD_DEMO } from '../components/OneTimePasswordDemo';
+import { PROPERTY_GRID_DEMO } from '../components/PropertyGridDemo';
+import { DIALOG_DEMO } from '../components/DialogDemo';
+import { TOAST_DEMO } from '../components/ToastDemo';
+import { TOOLTIP_DEMO } from '../components/TooltipDemo';
+import { LOADING_DEMO } from '../components/LoadingDemo';
+import { ITEM_GROUP_DEMO } from '../components/ItemGroupDemo';
+import { TOOLBAR_DEMO } from '../components/ToolbarDemo';
+import { ENTITY_TOOLBAR_DEMO } from '../components/EntityToolbarDemo';
 
 /** 组件分类 */
 const COMPONENT_CATEGORIES = [
@@ -103,7 +115,11 @@ const COMPONENT_CATEGORIES = [
     },
     {
         label: '交互工具',
-        components: ['Dialog', 'EntityToolbar', 'ItemGroup', 'Toolbar'],
+        components: ['Dialog', 'Toast', 'Tooltip', 'Loading', 'EntityToolbar', 'ItemGroup', 'Toolbar'],
+    },
+    {
+        label: '高级组件',
+        components: ['Step', 'Timeline', 'Rating', 'OneTimePassword', 'PropertyGrid'],
     },
     {
         label: '数据来源',
@@ -167,6 +183,18 @@ const DEMO_MAP: Record<string, DemoConfig> = {
     Slider: SLIDER_DEMO,
     Textarea: TEXTAREA_DEMO,
     Form: FORM_DEMO,
+    Step: STEP_DEMO,
+    Timeline: TIMELINE_DEMO,
+    Rating: RATING_DEMO,
+    OneTimePassword: ONE_TIME_PASSWORD_DEMO,
+    PropertyGrid: PROPERTY_GRID_DEMO,
+    Dialog: DIALOG_DEMO,
+    Toast: TOAST_DEMO,
+    Tooltip: TOOLTIP_DEMO,
+    Loading: LOADING_DEMO,
+    ItemGroup: ITEM_GROUP_DEMO,
+    Toolbar: TOOLBAR_DEMO,
+    EntityToolbar: ENTITY_TOOLBAR_DEMO,
 };
 
 /** TreeNav items：分类为可展开父节点，组件为叶子节点带 href */

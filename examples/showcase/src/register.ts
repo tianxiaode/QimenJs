@@ -90,9 +90,20 @@ import {
     WeekPickerComponent,
 } from '@qimenjs/component';
 import {
+    StepComponent,
+    StepItemComponent,
+    TimelineComponent,
+    TimelineItemComponent,
+    RatingComponent,
+    OneTimePasswordComponent,
     PropertyGridComponent,
     PropertyFieldComponent,
 } from '@qimenjs/component-advanced';
+import {
+    DialogComponent,
+    ToolbarComponent,
+    EntityToolbarComponent,
+} from '@qimenjs/component';
 ButtonComponent.register();
 ButtonGroupComponent.register();
 CardComponent.register();
@@ -139,6 +150,15 @@ GroupSummaryRowComponent.register();
 ExpandCellComponent.register();
 PropertyGridComponent.register();
 PropertyFieldComponent.register();
+StepComponent.register();
+StepItemComponent.register();
+TimelineComponent.register();
+TimelineItemComponent.register();
+RatingComponent.register();
+OneTimePasswordComponent.register();
+DialogComponent.register();
+ToolbarComponent.register();
+EntityToolbarComponent.register();
 InputComponent.register();
 NumberInputComponent.register();
 SelectComponent.register();
