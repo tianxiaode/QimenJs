@@ -27,7 +27,6 @@ export const MSGBOX_TPL: TemplateDecl = {
                     tag: 'input',
                     name: 'field',
                     classes: 'q-msgbox__input hidden',
-                    style: { display: 'none' },
                 },
             ],
         },
