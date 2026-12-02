@@ -81,12 +81,12 @@ class DialogComponent extends Component {
 
     _onTitleOptionChange(value: string): void {
         const headerComp = this.getComponent('header') as any;
-        if (headerComp) headerComp.title = resolveI18nValue(value);
+        if (headerComp && value != null) headerComp.title = resolveI18nValue(value);
     }
 
     _onSubtitleOptionChange(value: string): void {
         const headerComp = this.getComponent('header') as any;
-        if (headerComp) headerComp.subtitle = resolveI18nValue(value);
+        if (headerComp && value != null) headerComp.subtitle = resolveI18nValue(value);
     }
 
     _onWidthOptionChange(value: string): void {
