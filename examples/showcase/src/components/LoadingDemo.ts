@@ -1,5 +1,6 @@
 import { Component, type TemplateDecl, type DomEventsMap } from '@qimenjs/component-core';
 import { LoadingComponent } from '@qimenjs/component-core/loading/LoadingComponent';
+import { t } from '@qimenjs/i18n';
 import type { DemoConfig } from './types';
 
 class LoadingInteractiveDemo extends Component {
@@ -17,7 +18,7 @@ class LoadingInteractiveDemo extends Component {
                     tag: 'div',
                     classes: 'q-loading-demo__hint',
                     options: {
-                        text: '点击按钮在指定区域显示/隐藏 Loading 加载指示器。Loading 会覆盖目标区域，阻止用户交互。',
+                        text: '@demo.loadingHint',
                     },
                 },
                 {
@@ -25,22 +26,19 @@ class LoadingInteractiveDemo extends Component {
                     classes: 'q-loading-demo__controls',
                     children: [
                         {
-                            tag: 'button',
+                            type: 'button',
                             name: 'showBtn',
-                            classes: 'q-loading-demo__btn',
-                            options: { text: '显示 Loading' },
+                            options: { text: '@demo.loadingShow', color: 'primary' },
                         },
                         {
-                            tag: 'button',
+                            type: 'button',
                             name: 'hideBtn',
-                            classes: 'q-loading-demo__btn',
-                            options: { text: '隐藏 Loading' },
+                            options: { text: '@demo.loadingHide' },
                         },
                         {
-                            tag: 'button',
+                            type: 'button',
                             name: 'autoBtn',
-                            classes: 'q-loading-demo__btn',
-                            options: { text: '自动3秒后隐藏' },
+                            options: { text: '@demo.loadingAuto' },
                         },
                     ],
                 },
@@ -51,11 +49,11 @@ class LoadingInteractiveDemo extends Component {
                     children: [
                         {
                             tag: 'p',
-                            options: { text: '这是 Loading 覆盖的目标区域' },
+                            options: { text: '@demo.loadingAreaLine1' },
                         },
                         {
                             tag: 'p',
-                            options: { text: 'Loading 显示时此区域被遮罩覆盖' },
+                            options: { text: '@demo.loadingAreaLine2' },
                         },
                     ],
                 },
@@ -75,7 +73,7 @@ class LoadingInteractiveDemo extends Component {
         const area = this.getNodeEl('loadingArea');
         if (area) {
             this._loading = new LoadingComponent({
-                text: '加载中...',
+                text: '@common.loading',
                 anchor: area,
                 persistent: true,
             });

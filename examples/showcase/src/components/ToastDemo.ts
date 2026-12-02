@@ -15,34 +15,29 @@ class ToastInteractiveDemo extends Component {
                     classes: 'q-toast-demo__controls',
                     children: [
                         {
-                            tag: 'button',
+                            type: 'button',
                             name: 'infoBtn',
-                            classes: 'q-toast-demo__btn q-toast-demo__btn--info',
-                            options: { text: 'Info 信息' },
+                            options: { text: '@demo.toastInfo' },
                         },
                         {
-                            tag: 'button',
+                            type: 'button',
                             name: 'successBtn',
-                            classes: 'q-toast-demo__btn q-toast-demo__btn--success',
-                            options: { text: 'Success 成功' },
+                            options: { text: '@demo.toastSuccess', color: 'success' },
                         },
                         {
-                            tag: 'button',
+                            type: 'button',
                             name: 'warningBtn',
-                            classes: 'q-toast-demo__btn q-toast-demo__btn--warning',
-                            options: { text: 'Warning 警告' },
+                            options: { text: '@demo.toastWarning', color: 'warning' },
                         },
                         {
-                            tag: 'button',
+                            type: 'button',
                             name: 'errorBtn',
-                            classes: 'q-toast-demo__btn q-toast-demo__btn--error',
-                            options: { text: 'Error 错误' },
+                            options: { text: '@demo.toastError', color: 'error' },
                         },
                         {
-                            tag: 'button',
+                            type: 'button',
                             name: 'durationBtn',
-                            classes: 'q-toast-demo__btn',
-                            options: { text: '自定义时长 5s' },
+                            options: { text: '@demo.toastDuration' },
                         },
                     ],
                 },
@@ -50,7 +45,7 @@ class ToastInteractiveDemo extends Component {
                     tag: 'div',
                     classes: 'q-toast-demo__hint',
                     options: {
-                        text: '点击按钮在右上角显示 Toast 消息提示。Toast 自动消失，支持排队显示（最多5条同时展示）。',
+                        text: '@demo.toastHint',
                     },
                 },
             ],
@@ -68,23 +63,23 @@ class ToastInteractiveDemo extends Component {
     };
 
     _onInfoClick(): void {
-        toast({ message: '这是一条信息提示', toastType: 'info' });
+        toast({ message: '@demo.toastInfoMsg', toastType: 'info' });
     }
 
     _onSuccessClick(): void {
-        toast({ message: '操作成功完成！', toastType: 'success' });
+        toast({ message: '@demo.toastSuccessMsg', toastType: 'success' });
     }
 
     _onWarningClick(): void {
-        toast({ message: '请注意此警告信息', toastType: 'warning' });
+        toast({ message: '@demo.toastWarningMsg', toastType: 'warning' });
     }
 
     _onErrorClick(): void {
-        toast({ message: '操作失败，请重试', toastType: 'error' });
+        toast({ message: '@demo.toastErrorMsg', toastType: 'error' });
     }
 
     _onDurationClick(): void {
-        toast({ message: '这条消息会显示5秒', toastType: 'info', duration: 5000 });
+        toast({ message: '@demo.toastDurationMsg', toastType: 'info', duration: 5000 });
     }
 }
 

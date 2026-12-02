@@ -1,6 +1,6 @@
 import { Component, type TemplateDecl, type DomEventsMap } from '@qimenjs/component-core';
 import { msgbox } from '@qimenjs/component-core/imperative/api';
-import { t } from '@qimenjs/i18n/i18n-utils';
+import { getI18nManager, t } from '@qimenjs/i18n';
 import type { DemoConfig } from './types';
 
 class DialogInteractiveDemo extends Component {
@@ -18,21 +18,18 @@ class DialogInteractiveDemo extends Component {
                     classes: 'q-dialog-demo__controls',
                     children: [
                         {
-                            tag: 'button',
+                            type: 'button',
                             name: 'alertBtn',
-                            classes: 'q-button',
                             options: { text: '@demo.alertBtn' },
                         },
                         {
-                            tag: 'button',
+                            type: 'button',
                             name: 'confirmBtn',
-                            classes: 'q-button',
                             options: { text: '@demo.confirmBtn' },
                         },
                         {
-                            tag: 'button',
+                            type: 'button',
                             name: 'promptBtn',
-                            classes: 'q-button',
                             options: { text: '@demo.promptBtn' },
                         },
                     ],
@@ -63,13 +60,15 @@ class DialogInteractiveDemo extends Component {
 
     _onConfirmClick(): void {
         msgbox.confirm(t('demo.confirmTitle'), t('demo.confirmContent')).then((result: any) => {
-            this._setResult(t('demo.confirmResult', { action: result.action }));
+            const i18n = getI18nManager();
+            this._setResult(i18n ? i18n.t('demo.confirmResult', { action: result.action }) : `Confirm: ${result.action}`);
         });
     }
 
     _onPromptClick(): void {
         msgbox.prompt(t('demo.promptTitle'), t('demo.promptContent')).then((result: any) => {
-            this._setResult(t('demo.promptResult', { action: result.action, value: result.value ?? '' }));
+            const i18n = getI18nManager();
+            this._setResult(i18n ? i18n.t('demo.promptResult', { action: result.action, value: result.value ?? '' }) : `Prompt: ${result.action}, ${result.value ?? ''}`);
         });
     }
 

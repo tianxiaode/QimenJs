@@ -1,5 +1,6 @@
 import { Component, type TemplateDecl, type DomEventsMap } from '@qimenjs/component-core';
 import { TooltipComponent } from '@qimenjs/component-core/tooltip/TooltipComponent';
+import { t } from '@qimenjs/i18n';
 import type { DemoConfig } from './types';
 
 class TooltipInteractiveDemo extends Component {
@@ -16,7 +17,7 @@ class TooltipInteractiveDemo extends Component {
                     tag: 'div',
                     classes: 'q-tooltip-demo__hint',
                     options: {
-                        text: '将鼠标悬停在下方按钮上，会显示 Tooltip 提示。点击按钮也可以手动控制 Tooltip 的显示和隐藏。',
+                        text: '@demo.tooltipHint',
                     },
                 },
                 {
@@ -24,16 +25,14 @@ class TooltipInteractiveDemo extends Component {
                     classes: 'q-tooltip-demo__targets',
                     children: [
                         {
-                            tag: 'button',
+                            type: 'button',
                             name: 'topBtn',
-                            classes: 'q-tooltip-demo__btn',
-                            options: { text: '悬停查看 Tooltip' },
+                            options: { text: '@demo.tooltipHover' },
                         },
                         {
-                            tag: 'button',
+                            type: 'button',
                             name: 'toggleBtn',
-                            classes: 'q-tooltip-demo__btn',
-                            options: { text: '点击切换 Tooltip' },
+                            options: { text: '@demo.tooltipToggle' },
                         },
                     ],
                 },
@@ -41,7 +40,7 @@ class TooltipInteractiveDemo extends Component {
                     tag: 'div',
                     classes: 'q-tooltip-demo__status',
                     name: 'status',
-                    options: { text: 'Tooltip 状态: 未显示' },
+                    options: { text: '@demo.tooltipStatusHidden' },
                 },
             ],
         };
@@ -55,19 +54,19 @@ class TooltipInteractiveDemo extends Component {
         const topBtn = this.getNodeEl('topBtn');
         if (topBtn) {
             this._tooltip = new TooltipComponent({
-                text: '这是一个 Tooltip 提示文本',
+                text: '@demo.tooltipText',
                 anchor: topBtn,
                 persistent: false,
             });
 
             topBtn.addEventListener('mouseenter', () => {
                 this._tooltip?.show();
-                this._setStatus('Tooltip 状态: 显示中');
+                this._setStatus(t('demo.tooltipStatusVisible'));
             });
 
             topBtn.addEventListener('mouseleave', () => {
                 this._tooltip?.hide();
-                this._setStatus('Tooltip 状态: 未显示');
+                this._setStatus(t('demo.tooltipStatusHidden'));
             });
         }
     }
@@ -77,10 +76,10 @@ class TooltipInteractiveDemo extends Component {
         const isVisible = this._tooltip.abilityState('OverlayAbility:visible');
         if (isVisible) {
             this._tooltip.hide();
-            this._setStatus('Tooltip 状态: 未显示');
+            this._setStatus(t('demo.tooltipStatusHidden'));
         } else {
             this._tooltip.show();
-            this._setStatus('Tooltip 状态: 显示中');
+            this._setStatus(t('demo.tooltipStatusVisible'));
         }
     }
 
