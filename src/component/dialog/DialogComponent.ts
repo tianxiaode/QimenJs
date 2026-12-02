@@ -70,7 +70,7 @@ class DialogComponent extends Component {
         click: [
             { path: 'header.[items]', handler: true, emits: ['[action]'] },
             { path: 'body.[items]', handler: true, emits: ['[action]'] },
-            { path: 'footer', handler: true, emits: ['[action]'] },
+            { path: 'footer.[items]', handler: true, emits: ['[action]'] },
         ],
     };
 
