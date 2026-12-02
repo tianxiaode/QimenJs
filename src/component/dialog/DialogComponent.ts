@@ -5,7 +5,6 @@ import { resolveI18nValue } from '@qimenjs/i18n';
 import { Definitions } from '@/composable';
 import { DIALOG_TPL } from './dialog-tpl';
 import { ButtonComponent } from '../button/ButtonComponent';
-import { IconComponent } from '../icon/IconComponent';
 import type { ContainerItemDef } from '../container/types';
 import './dialog.css';
 
@@ -32,9 +31,6 @@ const DIALOG_ACTION_DEFS: Record<DialogActionKey, DialogActionDef> = {
     save: { text: '@dialog.save', action: 'save', order: 200, cls: 'q-button--primary' },
     close: { text: '@dialog.close', action: 'close', order: 300 },
 };
-
-const ICON_ORDER = 0;
-const CLOSE_ORDER = 20000;
 
 const DialogComponentDefs: Definitions = {
     options: {
@@ -110,33 +106,24 @@ class DialogComponent extends Component {
     }
 
     onAfterInit(): void {
-        const headerComp = this.getComponent('header') as any;
-        if (headerComp) {
-            if (this.icon) {
-                headerComp.add({
-                    type: IconComponent,
-                    iconCls: this.icon,
-                    order: ICON_ORDER,
-                });
-            }
-            if (this.closable) {
-                headerComp.add({
-                    type: IconComponent,
-                    iconCls: 'q-close',
-                    action: 'close',
-                    order: CLOSE_ORDER,
-                    clickable: true,
-                });
-            }
-        }
-
-        this._initFooter();
-
         this.setStyles({ cursor: 'move' }, 'header');
 
         if (this.resizable !== false) {
             this.initResize({ minWidth: 200, minHeight: 120 });
         }
+
+        setTimeout(() => {
+            const headerComp = this.getComponent('header') as any;
+            if (headerComp) {
+                if (this.icon) {
+                    headerComp.iconCls = this.icon;
+                }
+                if (this.closable) {
+                    headerComp.closable = true;
+                }
+            }
+            this._initFooter();
+        }, 0);
     }
 
     _initFooter(props?: any): void {

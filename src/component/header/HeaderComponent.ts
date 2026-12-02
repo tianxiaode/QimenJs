@@ -107,6 +107,8 @@ class HeaderComponent extends ItemGroupStaticComponent {
                 this._leftSpacers.push(spacer);
             }
         }
+
+        this._reorderDOM();
     }
 
     _countLeftItems(): number {
@@ -132,10 +134,25 @@ class HeaderComponent extends ItemGroupStaticComponent {
     _reorderDOM(): void {
         const container = this.getNodeEl('itemContainer');
         if (!container) return;
+        const all: { el: HTMLElement; order: number }[] = [];
         const items = this.items;
-        if (!Array.isArray(items)) return;
-        for (const component of items) {
-            container.appendChild(component.el);
+        if (Array.isArray(items)) {
+            for (const component of items) {
+                all.push({ el: component.el, order: component.order ?? 0 });
+            }
+        }
+        if (this._titleComp) {
+            all.push({ el: this._titleComp.el, order: TITLE_ORDER });
+        }
+        for (const s of this._leftSpacers) {
+            all.push({ el: s.el, order: LEFT_SPACER_ORDER });
+        }
+        for (const s of this._rightSpacers) {
+            all.push({ el: s.el, order: RIGHT_SPACER_ORDER });
+        }
+        all.sort((a, b) => a.order - b.order);
+        for (const { el } of all) {
+            container.appendChild(el);
         }
     }
 

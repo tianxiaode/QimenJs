@@ -113,12 +113,14 @@ export const DialogAbility: AbilityDefinition = {
         overlay.ready.then(() => {
             OverlayRoot.getInstance().getRoot().appendChild(overlay.el);
             overlay.zIndex = String(zIndexManager.acquire(ZIndexLevel.modal));
+            overlay.showMask?.();
         });
     },
 
     hideDialog(): void {
         const inst = this.abilityState('dialog-instance') as any;
         if (inst) {
+            inst.overlay.hideMask?.();
             inst.overlay.dispose();
             this.setAbilityState('dialog-instance', undefined);
         }
