@@ -77,7 +77,26 @@ class DialogComponentDemo extends Component {
                     tag: 'div',
                     classes: 'q-dialog-demo__controls',
                     children: [
-                        { type: 'button', name: 'openBtn', options: { text: '@demo.openDialog' } },
+                        {
+                            type: 'button',
+                            name: 'openBtn',
+                            options: {
+                                text: '@demo.openDialog',
+                                dialog: {
+                                    type: 'dialog',
+                                    trigger: 'click',
+                                    anchor: 'self',
+                                    eventKey: 'compDialog',
+                                    options: {
+                                        title: '@demo.templateDialogTitle',
+                                        body: '@demo.templateDialogBody',
+                                        confirm: true,
+                                        cancel: true,
+                                        width: '400px',
+                                    },
+                                },
+                            },
+                        },
                     ],
                 },
                 {
@@ -94,30 +113,14 @@ class DialogComponentDemo extends Component {
         { source: 'compDialog', events: { confirm: '_onDialogConfirm', cancel: '_onDialogCancel' } },
     ];
 
-    onAfterInit(): void {
-        this.setData('dialog', {
-            type: 'dialog',
-            trigger: 'click',
-            anchor: 'openBtn',
-            eventKey: 'compDialog',
-            options: {
-                title: '@demo.templateDialogTitle',
-                body: '@demo.templateDialogBody',
-                confirm: true,
-                cancel: true,
-                width: '400px',
-            },
-        });
-    }
-
     _onDialogConfirm(): void {
         this._setResult(t('demo.dialogConfirmed'));
-        this.hideDialog();
+        (this.getComponent('openBtn') as any)?.hideDialog();
     }
 
     _onDialogCancel(): void {
         this._setResult(t('demo.dialogCancelled'));
-        this.hideDialog();
+        (this.getComponent('openBtn') as any)?.hideDialog();
     }
 
     _setResult(text: string): void {
@@ -163,7 +166,36 @@ class DialogFormDemo extends Component {
                     tag: 'div',
                     classes: 'q-dialog-demo__controls',
                     children: [
-                        { type: 'button', name: 'openBtn', options: { text: '@demo.openFormDialog', color: 'primary' } },
+                        {
+                            type: 'button',
+                            name: 'openBtn',
+                            options: {
+                                text: '@demo.openFormDialog',
+                                color: 'primary',
+                                dialog: {
+                                    type: UserFormDialog,
+                                    trigger: 'click',
+                                    anchor: 'self',
+                                    eventKey: 'formDialog',
+                                    options: {
+                                        title: '@demo.formDialogTitle',
+                                        body: {
+                                            type: 'form',
+                                            name: 'form',
+                                            direction: 'vertical',
+                                            gap: '12px',
+                                            items: [
+                                                { type: 'input', fieldName: 'name', label: '@demo.formName', required: true },
+                                                { type: 'input', fieldName: 'email', label: '@demo.formEmail', required: true, validation: { type: 'format', format: 'email' } },
+                                            ],
+                                        },
+                                        confirm: true,
+                                        cancel: true,
+                                        width: '400px',
+                                    },
+                                },
+                            },
+                        },
                     ],
                 },
                 {
@@ -180,42 +212,14 @@ class DialogFormDemo extends Component {
         { source: 'formDialog', events: { confirm: '_onFormConfirm', cancel: '_onFormCancel' } },
     ];
 
-    onAfterInit(): void {
-        const i18n = getI18nManager();
-        const nameLabel = i18n ? i18n.t('demo.formName') : '姓名';
-        const emailLabel = i18n ? i18n.t('demo.formEmail') : '邮箱';
-
-        this.setData('dialog', {
-            type: UserFormDialog,
-            trigger: 'click',
-            anchor: 'openBtn',
-            eventKey: 'formDialog',
-            options: {
-                title: '@demo.formDialogTitle',
-                body: {
-                    type: 'form',
-                    name: 'form',
-                    direction: 'vertical',
-                    gap: '12px',
-                    items: [
-                        { type: 'input', fieldName: 'name', label: nameLabel, required: true },
-                        { type: 'input', fieldName: 'email', label: emailLabel, required: true, validation: { type: 'format', format: 'email' } },
-                    ],
-                },
-                confirm: true,
-                cancel: true,
-                width: '400px',
-            },
-        });
-    }
-
     _onFormConfirm(): void {
-        const inst = this.abilityState('dialog-instance') as any;
+        const btn = this.getComponent('openBtn') as any;
+        const inst = btn?.abilityState('dialog-instance') as any;
         const dialog = inst?.overlay;
         if (dialog && dialog.validateAndSubmit()) {
             const values = dialog.formValues;
             this._setResult(t('demo.formSubmitSuccess'), JSON.stringify(values, null, 2));
-            this.hideDialog();
+            btn?.hideDialog();
         } else {
             this._setResult(t('demo.formValidationError'), '');
         }
@@ -223,7 +227,7 @@ class DialogFormDemo extends Component {
 
     _onFormCancel(): void {
         this._setResult(t('demo.dialogCancelled'), '');
-        this.hideDialog();
+        (this.getComponent('openBtn') as any)?.hideDialog();
     }
 
     _setResult(title: string, detail: string): void {
@@ -258,26 +262,19 @@ msgbox.prompt('标题', '内容').then(result => {
         },
         {
             label: 'dialog option 声明式',
-            code: `// 在组件 options 中声明 dialog 配置
-// trigger: 'click' → 点击 anchor 指定的按钮自动打开对话框
+            code: `// 在按钮 options 中声明 dialog 配置
+// trigger: 'click' + anchor: 'self' → 点击按钮自动打开对话框
 // eventKey → 对话框 footer 按钮事件通过 bridges 转发到此 eventKey
 // listens → 通过 source: eventKey 监听对话框的 confirm/cancel 事件
 
-const MyComponent = Component.extend({
-    tpl: {
-        tag: 'div',
-        children: [
-            { type: 'button', name: 'openBtn', options: { text: '打开对话框' } },
-        ],
-    },
-    listens: [
-        { source: 'myDialog', events: { confirm: 'onConfirm', cancel: 'onCancel' } },
-    ],
-    onAfterInit() {
-        this.setData('dialog', {
+{
+    type: 'button',
+    options: {
+        text: '打开对话框',
+        dialog: {
             type: 'dialog',
             trigger: 'click',
-            anchor: 'openBtn',
+            anchor: 'self',
             eventKey: 'myDialog',
             options: {
                 title: '确认操作',
@@ -285,11 +282,14 @@ const MyComponent = Component.extend({
                 confirm: true,
                 cancel: true,
             },
-        });
+        },
     },
-    onConfirm() { this.hideDialog(); },
-    onCancel() { this.hideDialog(); },
-});`,
+}
+
+// 父组件通过 listens 监听对话框事件
+listens: [{ source: 'myDialog', events: { confirm: 'onConfirm', cancel: 'onCancel' } }]
+onConfirm() { this.getComponent('openBtn').hideDialog(); }
+onCancel() { this.getComponent('openBtn').hideDialog(); }`,
             component: DialogComponentDemo,
         },
         {
@@ -317,25 +317,31 @@ class UserFormDialog extends DialogComponent {
 // confirm 事件中通过 abilityState('dialog-instance') 获取对话框实例
 // 调用 validateAndSubmit() 验证表单，验证失败则保持对话框打开
 
-this.setData('dialog', {
-    type: UserFormDialog,
-    trigger: 'click',
-    anchor: 'openBtn',
-    eventKey: 'formDialog',
+{
+    type: 'button',
     options: {
-        title: '用户信息',
-        body: {
-            type: 'form', name: 'form',
-            items: [
-                { type: 'input', fieldName: 'name', label: '姓名', required: true },
-                { type: 'input', fieldName: 'email', label: '邮箱',
-                  required: true, validation: { type: 'format', format: 'email' } },
-            ],
+        text: '打开表单对话框',
+        dialog: {
+            type: UserFormDialog,
+            trigger: 'click',
+            anchor: 'self',
+            eventKey: 'formDialog',
+            options: {
+                title: '用户信息',
+                body: {
+                    type: 'form', name: 'form',
+                    items: [
+                        { type: 'input', fieldName: 'name', label: '姓名', required: true },
+                        { type: 'input', fieldName: 'email', label: '邮箱',
+                          required: true, validation: { type: 'format', format: 'email' } },
+                    ],
+                },
+                confirm: true,
+                cancel: true,
+            },
         },
-        confirm: true,
-        cancel: true,
     },
-});`,
+}`,
             component: DialogFormDemo,
         },
     ],

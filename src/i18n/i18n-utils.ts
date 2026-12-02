@@ -41,6 +41,7 @@ export function getI18nManager(): II18nManager | null {
  * @returns 翻译后的文本或原始值
  */
 export function resolveI18nValue(value: string): string {
+    if (value == null) return value;
     if (value.startsWith('@@')) {
         return value.slice(1);
     }
