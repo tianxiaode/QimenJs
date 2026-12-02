@@ -8,11 +8,15 @@
  * 控制字段（type/trigger/placement/mask/closeOnEscape/closeOnClickOutside）留顶层，
  * 传给子组件的构造参数（title 等）放 options 子对象。
  *
- * 组件类简写 dialog: MyDialog 等价于 { type: MyDialog, trigger: 'manual', placement: 'center', mask: true }。
+ * 组件类简写 dialog: MyDialog 等价于 { type: MyDialog, trigger: 'click', placement: 'center', mask: true }。
+ *
+ * trigger 事件在 OptionChange 阶段绑定一次、从不取消（不做规则 diff）：
+ * - 规则 owner 为父组件，父组件销毁时统一清理
+ * - handler 内检查当前配置 trigger 与触达方式一致才执行（配置变更兜底）
  *
  * @example
  * // 组件 options 中声明
- * dialog: { type: 'MyDialog', options: { title: '确认', width: '400px' } }
+ * dialog: { type: 'MyDialog', trigger: 'click', options: { title: '确认', width: '400px' } }
  *
  * // 运行时操作
  * this.showDialog();
@@ -23,10 +27,30 @@
 import type { AbilityDefinition } from '@/composable';
 import { OverlayRoot } from '../../overlay/OverlayRoot';
 import { ZIndexLevel, zIndexManager } from '../../engine';
-import { resolveFloatMask } from './float-shared';
+import {
+    bindFloatTrigger,
+    disposeFloatInstance,
+    floatTriggerMatches,
+    resolveFloatMask,
+} from './float-shared';
+
+const TRIGGER_SPEC = {
+    stateKey: 'DialogAbility:triggerBound',
+    handlerPrefix: 'Dialog',
+    defaultTrigger: 'click',
+} as const;
 
 /** 对话框浮层能力，提供 show/hide/toggle/update 快捷方法 */
 export const DialogAbility: AbilityDefinition = {
+    _onDialogOptionChange(value: any, old: any): void {
+        if (value === old) return;
+        if (value) {
+            bindFloatTrigger(this, this._getDialogDecl(), TRIGGER_SPEC);
+        } else {
+            disposeFloatInstance(this, 'dialog-instance');
+        }
+    },
+
     _getDialogDecl(): any {
         const dialog = this.dialog;
         if (!dialog) return null;
@@ -34,7 +58,7 @@ export const DialogAbility: AbilityDefinition = {
         if (typeof dialog === 'function') {
             return {
                 type: dialog,
-                trigger: 'manual',
+                trigger: 'click',
                 placement: 'center',
                 mask: true,
                 closeOnEscape: true,
@@ -44,7 +68,7 @@ export const DialogAbility: AbilityDefinition = {
 
         return {
             type: undefined,
-            trigger: 'manual',
+            trigger: 'click',
             placement: 'center',
             mask: true,
             closeOnEscape: true,
@@ -77,6 +101,7 @@ export const DialogAbility: AbilityDefinition = {
             closeOnEscape: decl.closeOnEscape,
             closeOnClickOutside: decl.closeOnClickOutside,
         };
+        if (decl.eventKey) constr.eventKey = decl.eventKey;
         const mask = resolveFloatMask(decl);
         if (mask) constr.mask = mask;
 
@@ -120,5 +145,12 @@ export const DialogAbility: AbilityDefinition = {
         if (inst?.overlay && typeof inst.overlay.update === 'function') {
             inst.overlay.update(patch);
         }
+    },
+
+    _onDialogClick(domEvt?: any): void {
+        const decl = this._getDialogDecl();
+        const matches = floatTriggerMatches(decl, 'click', TRIGGER_SPEC.defaultTrigger);
+        if (!matches) return;
+        this.toggleDialog();
     },
 } satisfies AbilityDefinition;

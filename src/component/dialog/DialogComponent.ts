@@ -70,7 +70,7 @@ class DialogComponent extends Component {
         click: [
             { path: 'header.[items]', handler: true, emits: ['[action]'] },
             { path: 'body.[items]', handler: true, emits: ['[action]'] },
-            { path: 'footer.[items]', handler: true, emits: ['[action]'] },
+            { path: 'footer.[items]', handler: true, emits: ['[action]'], bridges: ['[action]'] },
         ],
     };
 
@@ -81,12 +81,12 @@ class DialogComponent extends Component {
 
     _onTitleOptionChange(value: string): void {
         const headerComp = this.getComponent('header') as any;
-        if (headerComp) headerComp.title = value;
+        if (headerComp) headerComp.title = resolveI18nValue(value);
     }
 
     _onSubtitleOptionChange(value: string): void {
         const headerComp = this.getComponent('header') as any;
-        if (headerComp) headerComp.subtitle = value;
+        if (headerComp) headerComp.subtitle = resolveI18nValue(value);
     }
 
     _onWidthOptionChange(value: string): void {
@@ -100,7 +100,8 @@ class DialogComponent extends Component {
             bodyComp.clear();
             return;
         }
-        bodyComp.setItems(Array.isArray(value) ? value : [value]);
+        const resolved = typeof value === 'string' ? resolveI18nValue(value) : value;
+        bodyComp.setItems(Array.isArray(resolved) ? resolved : [resolved]);
     }
 
     onHeaderActionCloseClick(): void {
