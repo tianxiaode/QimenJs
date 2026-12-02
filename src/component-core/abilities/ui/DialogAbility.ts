@@ -148,6 +148,7 @@ export const DialogAbility: AbilityDefinition = {
     },
 
     _onDialogClick(domEvt?: any): void {
+        if (this._initializing || this._disposing) return;
         const decl = this._getDialogDecl();
         const matches = floatTriggerMatches(decl, 'click', TRIGGER_SPEC.defaultTrigger);
         if (!matches) return;
