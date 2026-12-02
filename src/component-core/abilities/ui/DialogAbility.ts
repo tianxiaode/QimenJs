@@ -79,6 +79,7 @@ export const DialogAbility: AbilityDefinition = {
     },
 
     showDialog(): void {
+        if (this._initializing || this._disposing) return;
         const inst = this.abilityState('dialog-instance') as any;
         if (inst) {
             const el = inst.overlay.el;

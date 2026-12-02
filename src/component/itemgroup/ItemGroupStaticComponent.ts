@@ -2,6 +2,9 @@ import { ItemGroupBaseComponent } from './ItemGroupBaseComponent';
 
 export class ItemGroupStaticComponent extends ItemGroupBaseComponent {
     setItems(datas: Record<string, any>[]): void {
+        if (!Array.isArray(this.items)) {
+            this.setData('items', [], true);
+        }
         this.clear();
         for (let i = 0; i < datas.length; i++) {
             const data = datas[i];
