@@ -1,5 +1,6 @@
 import { Component, type TemplateDecl, type DomEventsMap } from '@qimenjs/component-core';
 import { msgbox } from '@qimenjs/component-core/imperative/api';
+import { t } from '@qimenjs/i18n/i18n-utils';
 import type { DemoConfig } from './types';
 
 class DialogInteractiveDemo extends Component {
@@ -19,20 +20,20 @@ class DialogInteractiveDemo extends Component {
                         {
                             tag: 'button',
                             name: 'alertBtn',
-                            classes: 'q-dialog-demo__btn',
-                            options: { text: 'Alert 弹窗' },
+                            classes: 'q-button',
+                            options: { text: '@demo.alertBtn' },
                         },
                         {
                             tag: 'button',
                             name: 'confirmBtn',
-                            classes: 'q-dialog-demo__btn',
-                            options: { text: 'Confirm 确认框' },
+                            classes: 'q-button',
+                            options: { text: '@demo.confirmBtn' },
                         },
                         {
                             tag: 'button',
                             name: 'promptBtn',
-                            classes: 'q-dialog-demo__btn',
-                            options: { text: 'Prompt 输入框' },
+                            classes: 'q-button',
+                            options: { text: '@demo.promptBtn' },
                         },
                     ],
                 },
@@ -40,7 +41,7 @@ class DialogInteractiveDemo extends Component {
                     tag: 'div',
                     classes: 'q-dialog-demo__result',
                     name: 'result',
-                    options: { text: '点击按钮试试弹窗效果' },
+                    options: { text: '@demo.clickHint' },
                 },
             ],
         };
@@ -55,20 +56,20 @@ class DialogInteractiveDemo extends Component {
     };
 
     _onAlertClick(): void {
-        msgbox.alert('提示', '这是一个 Alert 弹窗，用于展示重要信息。').then(() => {
-            this._setResult('Alert 弹窗已关闭');
+        msgbox.alert(t('demo.alertTitle'), t('demo.alertContent')).then(() => {
+            this._setResult(t('demo.alertClosed'));
         });
     }
 
     _onConfirmClick(): void {
-        msgbox.confirm('确认操作', '确定要执行此操作吗？').then((result: any) => {
-            this._setResult(`Confirm 结果: ${result.action}`);
+        msgbox.confirm(t('demo.confirmTitle'), t('demo.confirmContent')).then((result: any) => {
+            this._setResult(t('demo.confirmResult', { action: result.action }));
         });
     }
 
     _onPromptClick(): void {
-        msgbox.prompt('请输入', '请输入你的名字：').then((result: any) => {
-            this._setResult(`Prompt 结果: action=${result.action}, value=${result.value ?? ''}`);
+        msgbox.prompt(t('demo.promptTitle'), t('demo.promptContent')).then((result: any) => {
+            this._setResult(t('demo.promptResult', { action: result.action, value: result.value ?? '' }));
         });
     }
 

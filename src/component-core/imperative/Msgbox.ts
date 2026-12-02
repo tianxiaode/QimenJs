@@ -102,11 +102,11 @@ export class Msgbox extends Component {
     }
 
     _onConfirmTextOptionChange(value: string | null): void {
-        this.setNodeText(value ?? t('common:confirm'), "confirm");
+        this.setNodeText(value ?? t('common.confirm'), "confirm");
     }
 
     _onCancelTextOptionChange(value: string | null): void {
-        this.setNodeText(value ?? t('common:cancel'), "cancel");
+        this.setNodeText(value ?? t('common.cancel'), "cancel");
     }
 
     _onValueOptionChange(value: string): void {
