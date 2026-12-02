@@ -125,6 +125,7 @@ class DialogComponentDemo extends Component {
             confirm: true,
             cancel: true,
             width: '400px',
+            mask: true,
         });
 
         this._dialog.on('confirm', () => {
@@ -144,6 +145,7 @@ class DialogComponentDemo extends Component {
             el.style.zIndex = '2000';
             el.style.pointerEvents = 'auto';
         }
+        this._dialog.showMask();
     }
 
     _closeDialog(): void {
@@ -240,6 +242,7 @@ class DialogFormDemo extends Component {
             confirm: true,
             cancel: true,
             width: '400px',
+            mask: true,
         });
 
         this._dialog.on('confirm', () => {
@@ -267,6 +270,7 @@ class DialogFormDemo extends Component {
             el.style.zIndex = '2000';
             el.style.pointerEvents = 'auto';
         }
+        this._dialog.showMask();
     }
 
     _closeDialog(): void {

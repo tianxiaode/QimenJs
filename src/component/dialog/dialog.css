@@ -41,3 +41,7 @@
     padding: 12px 16px;
     border-top: 2px solid var(--q-color-border);
 }
+
+.q-dialog__footer > .q-itemgroup__items {
+    justify-content: flex-end;
+}
