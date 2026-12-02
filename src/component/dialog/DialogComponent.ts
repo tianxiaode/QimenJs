@@ -64,7 +64,7 @@ class DialogComponent extends Component {
 
     domEvents?: DomEventsMap | undefined = {
         click: [
-            { path: 'header.[items]', handler: true, emits: ['[action]'] },
+            { path: 'header.[items]', handler: true, emits: ['[action]'], bridges: ['[action]'] },
             { path: 'body.[items]', handler: true, emits: ['[action]'] },
             { path: 'footer.[items]', handler: true, emits: ['[action]'], bridges: ['[action]'] },
         ],
@@ -101,8 +101,6 @@ class DialogComponent extends Component {
     }
 
     onHeaderActionCloseClick(): void {
-        this.addCls('q-dialog--closed');
-        this.setNodeHidden(true, 'body');
     }
 
     onAfterInit(): void {

@@ -110,7 +110,7 @@ class DialogComponentDemo extends Component {
     }
 
     listens: ListenItem[] = [
-        { source: 'compDialog', events: { confirm: '_onDialogConfirm', cancel: '_onDialogCancel' } },
+        { source: 'compDialog', events: { confirm: '_onDialogConfirm', cancel: '_onDialogCancel', close: '_onDialogClose' } },
     ];
 
     _onDialogConfirm(): void {
@@ -120,6 +120,10 @@ class DialogComponentDemo extends Component {
 
     _onDialogCancel(): void {
         this._setResult(t('demo.dialogCancelled'));
+        (this.getComponent('openBtn') as any)?.hideDialog();
+    }
+
+    _onDialogClose(): void {
         (this.getComponent('openBtn') as any)?.hideDialog();
     }
 
@@ -209,7 +213,7 @@ class DialogFormDemo extends Component {
     }
 
     listens: ListenItem[] = [
-        { source: 'formDialog', events: { confirm: '_onFormConfirm', cancel: '_onFormCancel' } },
+        { source: 'formDialog', events: { confirm: '_onFormConfirm', cancel: '_onFormCancel', close: '_onFormClose' } },
     ];
 
     _onFormConfirm(): void {
@@ -227,6 +231,10 @@ class DialogFormDemo extends Component {
 
     _onFormCancel(): void {
         this._setResult(t('demo.dialogCancelled'), '');
+        (this.getComponent('openBtn') as any)?.hideDialog();
+    }
+
+    _onFormClose(): void {
         (this.getComponent('openBtn') as any)?.hideDialog();
     }
 

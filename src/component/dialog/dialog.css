@@ -44,4 +44,5 @@
 
 .q-dialog__footer > .q-itemgroup__items {
     justify-content: flex-end;
+    gap: 8px;
 }
