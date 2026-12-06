@@ -109,6 +109,7 @@ export class Component extends ComposableBase implements IComponent {
 
     onBeforeInit(_options?: ComponentCoreOptions): void {}
     onAfterInit(): void {}
+    _onChildReady(_nodeName: string): void {}
 
     override onBeforeDispose(): void {
         this._disposing = true;

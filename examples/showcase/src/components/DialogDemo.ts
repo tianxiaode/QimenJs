@@ -1,69 +1,7 @@
-import { Component, type TemplateDecl, type ListenItem, type DomEventsMap } from '@qimenjs/component-core';
-import { msgbox } from '@qimenjs/component-core/imperative/api';
-import { getI18nManager, t } from '@qimenjs/i18n';
+import { Component, type TemplateDecl, type ListenItem } from '@qimenjs/component-core';
+import { t } from '@qimenjs/i18n';
 import { DialogComponent } from '@qimenjs/component';
 import type { DemoConfig } from './types';
-
-class DialogInteractiveDemo extends Component {
-    static type = 'dialog-interactive-demo';
-
-    get tpl(): TemplateDecl {
-        return {
-            tag: 'div',
-            classes: 'q-dialog-demo',
-            children: [
-                {
-                    tag: 'div',
-                    classes: 'q-dialog-demo__controls',
-                    children: [
-                        { type: 'button', name: 'alertBtn', options: { text: '@demo.alertBtn' } },
-                        { type: 'button', name: 'confirmBtn', options: { text: '@demo.confirmBtn' } },
-                        { type: 'button', name: 'promptBtn', options: { text: '@demo.promptBtn' } },
-                    ],
-                },
-                {
-                    tag: 'div',
-                    classes: 'q-dialog-demo__result',
-                    name: 'result',
-                    options: { text: '@demo.clickHint' },
-                },
-            ],
-        };
-    }
-
-    domEvents: DomEventsMap = {
-        click: [
-            { path: 'alertBtn', handler: '_onAlertClick' },
-            { path: 'confirmBtn', handler: '_onConfirmClick' },
-            { path: 'promptBtn', handler: '_onPromptClick' },
-        ],
-    };
-
-    _onAlertClick(): void {
-        msgbox.alert(t('demo.alertTitle'), t('demo.alertContent')).then(() => {
-            this._setResult(t('demo.alertClosed'));
-        });
-    }
-
-    _onConfirmClick(): void {
-        msgbox.confirm(t('demo.confirmTitle'), t('demo.confirmContent')).then((result: any) => {
-            const i18n = getI18nManager();
-            this._setResult(i18n ? i18n.t('demo.confirmResult', { action: result.action }) : `Confirm: ${result.action}`);
-        });
-    }
-
-    _onPromptClick(): void {
-        msgbox.prompt(t('demo.promptTitle'), t('demo.promptContent')).then((result: any) => {
-            const i18n = getI18nManager();
-            this._setResult(i18n ? i18n.t('demo.promptResult', { action: result.action, value: result.value ?? '' }) : `Prompt: ${result.action}, ${result.value ?? ''}`);
-        });
-    }
-
-    _setResult(text: string): void {
-        const el = this.getNodeEl('result');
-        if (el) el.textContent = text;
-    }
-}
 
 class DialogComponentDemo extends Component {
     static type = 'dialog-component-demo';
@@ -247,27 +185,8 @@ class DialogFormDemo extends Component {
 
 export const DIALOG_DEMO: DemoConfig = {
     title: 'Dialog 对话框',
-    description: '通过 msgbox 命令式 API 或 dialog option 声明式创建对话框，支持自动触发、bridges 事件转发、拖拽、调整大小、自定义 footer 按钮、表单验证等场景',
+    description: '通过 dialog option 声明式创建对话框，支持自动触发、bridges 事件转发、拖拽、调整大小、自定义 footer 按钮、表单验证等场景',
     sections: [
-        {
-            label: '命令式 API',
-            code: `import { msgbox } from '@qimenjs/component-core/imperative/api';
-
-// Alert — 仅展示信息
-msgbox.alert('标题', '内容').then(() => { ... });
-
-// Confirm — 确认操作
-msgbox.confirm('标题', '内容').then(result => {
-    result.action; // 'confirm' | 'cancel'
-});
-
-// Prompt — 输入数据
-msgbox.prompt('标题', '内容').then(result => {
-    result.action; // 'confirm' | 'cancel'
-    result.value;  // 用户输入的值
-});`,
-            component: DialogInteractiveDemo,
-        },
         {
             label: 'dialog option 声明式',
             code: `// 在按钮 options 中声明 dialog 配置

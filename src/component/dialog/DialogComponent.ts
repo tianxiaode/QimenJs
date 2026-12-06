@@ -101,8 +101,11 @@ class DialogComponent extends Component {
     }
 
     _onCloseClick(): void {
+        console.log('[DEBUG] _onCloseClick called, eventKey =', this.getData('eventKey'), 'this.eventKey =', this.eventKey);
         this.componentEmit('close');
+        console.log('[DEBUG] after componentEmit, _disposing =', this._disposing);
         this.dispose();
+        console.log('[DEBUG] after dispose');
     }
 
     onAfterInit(): void {
@@ -111,8 +114,10 @@ class DialogComponent extends Component {
         if (this.resizable !== false) {
             this.initResize({ minWidth: 200, minHeight: 120 });
         }
+    }
 
-        setTimeout(() => {
+    _onChildReady(nodeName: string): void {
+        if (nodeName === 'header') {
             const headerComp = this.getComponent('header') as any;
             if (headerComp) {
                 if (this.icon) {
@@ -122,8 +127,10 @@ class DialogComponent extends Component {
                     headerComp.closable = true;
                 }
             }
+        }
+        if (nodeName === 'footer') {
             this._initFooter();
-        }, 0);
+        }
     }
 
     _initFooter(props?: any): void {

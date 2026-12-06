@@ -65,6 +65,7 @@ import { RATING_DEMO } from '../components/RatingDemo';
 import { ONE_TIME_PASSWORD_DEMO } from '../components/OneTimePasswordDemo';
 import { PROPERTY_GRID_DEMO } from '../components/PropertyGridDemo';
 import { DIALOG_DEMO } from '../components/DialogDemo';
+import { MSGBOX_DEMO } from '../components/MsgBoxDemo';
 import { TOAST_DEMO } from '../components/ToastDemo';
 import { TOOLTIP_DEMO } from '../components/TooltipDemo';
 import { LOADING_DEMO } from '../components/LoadingDemo';
@@ -115,7 +116,7 @@ const COMPONENT_CATEGORIES = [
     },
     {
         label: '交互工具',
-        components: ['Dialog', 'Toast', 'Tooltip', 'Loading', 'EntityToolbar', 'ItemGroup', 'Toolbar'],
+        components: ['Dialog', 'MsgBox', 'Toast', 'Tooltip', 'Loading', 'EntityToolbar', 'ItemGroup', 'Toolbar'],
     },
     {
         label: '高级组件',
@@ -189,6 +190,7 @@ const DEMO_MAP: Record<string, DemoConfig> = {
     OneTimePassword: ONE_TIME_PASSWORD_DEMO,
     PropertyGrid: PROPERTY_GRID_DEMO,
     Dialog: DIALOG_DEMO,
+    MsgBox: MSGBOX_DEMO,
     Toast: TOAST_DEMO,
     Tooltip: TOOLTIP_DEMO,
     Loading: LOADING_DEMO,
