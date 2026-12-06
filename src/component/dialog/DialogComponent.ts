@@ -64,7 +64,7 @@ class DialogComponent extends Component {
 
     domEvents?: DomEventsMap | undefined = {
         click: [
-            { path: 'header.[items]', handler: true, emits: ['[action]'], bridges: ['[action]'] },
+            { path: 'header.[items]', handler: { close: '_onCloseClick' }, emits: ['[action]'], bridges: ['[action]'] },
             { path: 'body.[items]', handler: true, emits: ['[action]'] },
             { path: 'footer.[items]', handler: true, emits: ['[action]'], bridges: ['[action]'] },
         ],
@@ -100,7 +100,9 @@ class DialogComponent extends Component {
         bodyComp.setItems(Array.isArray(resolved) ? resolved : [resolved]);
     }
 
-    onHeaderActionCloseClick(): void {
+    _onCloseClick(): void {
+        this.componentEmit('close');
+        this.dispose();
     }
 
     onAfterInit(): void {

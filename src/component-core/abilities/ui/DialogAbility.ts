@@ -82,11 +82,15 @@ export const DialogAbility: AbilityDefinition = {
         if (this._initializing || this._disposing) return;
         const inst = this.abilityState('dialog-instance') as any;
         if (inst) {
-            const el = inst.overlay.el;
-            if (el && !el.parentNode) {
-                OverlayRoot.getInstance().getRoot().appendChild(el);
+            if (inst.overlay._disposing) {
+                this.setAbilityState('dialog-instance', undefined);
+            } else {
+                const el = inst.overlay.el;
+                if (el && !el.parentNode) {
+                    OverlayRoot.getInstance().getRoot().appendChild(el);
+                }
+                return;
             }
-            return;
         }
 
         const decl = this._getDialogDecl();
@@ -120,8 +124,10 @@ export const DialogAbility: AbilityDefinition = {
     hideDialog(): void {
         const inst = this.abilityState('dialog-instance') as any;
         if (inst) {
-            inst.overlay.hideMask?.();
-            inst.overlay.dispose();
+            if (!inst.overlay._disposing) {
+                inst.overlay.hideMask?.();
+                inst.overlay.dispose();
+            }
             this.setAbilityState('dialog-instance', undefined);
         }
     },
