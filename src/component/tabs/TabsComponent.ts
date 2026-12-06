@@ -80,26 +80,29 @@ class TabsComponent extends Component {
         this._applyPosition();
         this._buildRouteIndex();
         this._syncFromRoute();
-
-        const tabBar = this.getComponent('tabBar') as
-            | InstanceType<typeof TabBarComponent>
-            | undefined;
-        this._tabBar = tabBar ?? null;
-        if (this._tabBar) {
-            this._tabBar.update({
-                items: this.items.map((item: TabPaneItem) => ({
-                    label: item.label,
-                    iconCls: item.iconCls,
-                    closable: item.closable,
-                    disabled: item.disabled,
-                })),
-                selectedIndex: this.selectedIndex,
-                position: this.position,
-            });
-        }
-
         this._renderContent();
         this._applyActive();
+    }
+
+    _onChildReady(nodeName: string): void {
+        if (nodeName === 'tabBar') {
+            const tabBar = this.getComponent('tabBar') as
+                | InstanceType<typeof TabBarComponent>
+                | undefined;
+            this._tabBar = tabBar ?? null;
+            if (this._tabBar) {
+                this._tabBar.update({
+                    items: this.items.map((item: TabPaneItem) => ({
+                        label: item.label,
+                        iconCls: item.iconCls,
+                        closable: item.closable,
+                        disabled: item.disabled,
+                    })),
+                    selectedIndex: this.selectedIndex,
+                    position: this.position,
+                });
+            }
+        }
     }
 
     onTabBarSelect(ctx: any): void {
