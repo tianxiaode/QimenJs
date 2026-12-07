@@ -118,16 +118,6 @@ export class Component extends ComposableBase implements IComponent {
             this.onBeforeUnmount();
         }
 
-        if (this.parent && this.slotName && !this.parent._disposing && !this.isItemContainer) {
-            const parentNodeMapMgr = this.parent.nodeMapMgr;
-            if (parentNodeMapMgr) {
-                const node = parentNodeMapMgr.get(this.slotName);
-                if (node && node.component === this) {
-                    parentNodeMapMgr.restoreSkeleton(this.slotName);
-                }
-            }
-        }
-
         if (typeof this._disposeChildComponents === 'function') {
             this._disposeChildComponents();
         }

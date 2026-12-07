@@ -301,8 +301,7 @@ export class DomEventsEngine {
 
             // 裸字符串 = name 查找
             // 优先级：nodeMap → nodeInstances（子组件） → nodeElements（DOM 节点）
-            const nodeMap =
-                currentComponent.nodeMap ?? currentComponent.nodeMapMgr?.getAll?.() ?? {};
+            const nodeMap = currentComponent.nodeMap ?? {};
             const node = nodeMap[seg];
             if (node) {
                 currentComponent = node.component ?? node;
@@ -372,7 +371,7 @@ export class DomEventsEngine {
         ) {
             return component.childComponentList;
         }
-        const nodeMap = component.nodeMap ?? component.nodeMapMgr?.getAll?.() ?? {};
+        const nodeMap = component.nodeMap ?? {};
         if (Object.keys(nodeMap).length > 0) {
             return Object.values(nodeMap).map((node: any) => node?.component ?? node);
         }
