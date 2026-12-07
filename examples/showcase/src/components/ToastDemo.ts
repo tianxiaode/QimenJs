@@ -48,32 +48,32 @@ class ToastInteractiveDemo extends Component {
                         {
                             type: 'button',
                             name: 'topLeftBtn',
-                            options: { text: '@demo.toastTopLeft', color: 'primary', size: 'small' },
+                            options: { text: '@demo.toastTopLeft', color: 'primary' },
                         },
                         {
                             type: 'button',
                             name: 'topCenterBtn',
-                            options: { text: '@demo.toastTopCenter', color: 'primary', size: 'small' },
+                            options: { text: '@demo.toastTopCenter', color: 'primary' },
                         },
                         {
                             type: 'button',
                             name: 'topRightBtn',
-                            options: { text: '@demo.toastTopRight', color: 'primary', size: 'small' },
+                            options: { text: '@demo.toastTopRight', color: 'primary' },
                         },
                         {
                             type: 'button',
                             name: 'bottomLeftBtn',
-                            options: { text: '@demo.toastBottomLeft', color: 'primary', size: 'small' },
+                            options: { text: '@demo.toastBottomLeft', color: 'primary' },
                         },
                         {
                             type: 'button',
                             name: 'bottomCenterBtn',
-                            options: { text: '@demo.toastBottomCenter', color: 'primary', size: 'small' },
+                            options: { text: '@demo.toastBottomCenter', color: 'primary' },
                         },
                         {
                             type: 'button',
                             name: 'bottomRightBtn',
-                            options: { text: '@demo.toastBottomRight', color: 'primary', size: 'small' },
+                            options: { text: '@demo.toastBottomRight', color: 'primary' },
                         },
                     ],
                 },

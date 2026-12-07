@@ -419,6 +419,13 @@ body {
     border-bottom: none;
 }
 
+.q-toast-demo__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
 .q-toast-demo__position {
     display: flex;
     flex-wrap: wrap;
