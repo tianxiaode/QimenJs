@@ -174,8 +174,9 @@ export const InitAbility = {
         this.logger.debug(`[_continueInit][${this.id}]`, '后续初始化完成');
     },
 
-    _onChildReady(nodeName: string) {
+    _onChildReady(nodeName: string, child: IComponentCore) {
         this.logger.debug(`[_onChildReady][${this.id}]`, `子组件${nodeName}准备完成`);
+        this.onChildReady(nodeName, child);
     },
 
     /** 初始化 listens 事件订阅 */

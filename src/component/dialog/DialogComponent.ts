@@ -116,7 +116,7 @@ class DialogComponent extends Component {
         }
     }
 
-    _onChildReady(nodeName: string): void {
+    onChildReady(nodeName: string): void {
         if (nodeName === 'header') {
             const headerComp = this.getComponent('header') as any;
             if (headerComp) {

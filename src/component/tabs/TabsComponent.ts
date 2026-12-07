@@ -84,7 +84,7 @@ class TabsComponent extends Component {
         this._applyActive();
     }
 
-    _onChildReady(nodeName: string): void {
+    onChildReady(nodeName: string): void {
         if (nodeName === 'tabBar') {
             const tabBar = this.getComponent('tabBar') as
                 | InstanceType<typeof TabBarComponent>
