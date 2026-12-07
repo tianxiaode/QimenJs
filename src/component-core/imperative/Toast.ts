@@ -2,7 +2,7 @@ import { TOAST_TEMPLATE } from './toast-tpl';
 import { Component } from '../Component';
 import type { TemplateDecl, ToastType } from '../types';
 import type { Definitions } from '@/composable';
-import { ZIndexLevel, zIndexManager } from '../engine';
+import { ZIndexAbility, ViewportPositionAbility } from '../abilities';
 import './toast.css';
 
 const DEFAULT_DURATION = 3000;
@@ -48,7 +48,7 @@ export class Toast extends Component {
             this.addCls('q-toast--titled');
         }
 
-        this.el!.style.zIndex = String(zIndexManager.acquire(ZIndexLevel.notification));
+        this.el!.style.zIndex = String(this.acquireZIndex());
     }
 
     show(): void {
@@ -92,7 +92,7 @@ export class Toast extends Component {
         await this.playLeave();
 
         this.unmountFromOverlay(this.el!);
-        zIndexManager.release(ZIndexLevel.notification);
+        this.releaseZIndex();
 
         this._resolve?.();
         this._resolve = null;
@@ -120,4 +120,5 @@ const ToastDefs: Definitions = {
     },
 };
 
+Toast.use([ZIndexAbility, ViewportPositionAbility]);
 Toast.define(ToastDefs);
