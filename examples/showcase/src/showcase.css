@@ -418,3 +418,17 @@ body {
 .q-demo__edit-log-entry:last-child {
     border-bottom: none;
 }
+
+.q-toast-demo__position {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.q-toast-demo__position-label {
+    width: 100%;
+    font-size: 13px;
+    color: var(--q-color-text-secondary, #666);
+    margin-bottom: 4px;
+}
