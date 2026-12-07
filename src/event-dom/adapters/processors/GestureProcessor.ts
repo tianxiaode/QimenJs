@@ -39,6 +39,9 @@ export abstract class GestureProcessor<S extends GestureSemantic = GestureSemant
     protected lastX = 0;
     protected lastY = 0;
 
+    // 保存 press 事件的原生事件（pointerdown），避免 setPointerCapture 影响 pointerup 的 target
+    protected startOriginalEvent: Event | undefined;
+
     // 处理器实例ID和日志记录器
     private readonly processorId = string.getId('gesture-processor');
     private readonly logger: ILogger;
@@ -121,6 +124,7 @@ export abstract class GestureProcessor<S extends GestureSemantic = GestureSemant
 
         this.active = true;
         this.startTime = input.time;
+        this.startOriginalEvent = input.originalEvent;
 
         this.startX = this.lastX = x;
         this.startY = this.lastY = y;
@@ -168,6 +172,7 @@ export abstract class GestureProcessor<S extends GestureSemantic = GestureSemant
     protected reset() {
         this.active = false;
         this.startTime = 0;
+        this.startOriginalEvent = undefined;
 
         this.logProcessor('debug', 'gesture_reset');
     }

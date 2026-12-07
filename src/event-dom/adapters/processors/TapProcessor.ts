@@ -57,7 +57,8 @@ export class TapProcessor extends GestureProcessor<'tap'> {
 
                 if (this.active && isValid) {
                     // 有效点击，触发手势事件
-                    this.emitGesture(input.originalEvent);
+                    // 使用 press（pointerdown）的 originalEvent，避免 setPointerCapture 导致 pointerup 的 target 错误
+                    this.emitGesture(this.startOriginalEvent);
                 }
 
                 // 结束手势处理
