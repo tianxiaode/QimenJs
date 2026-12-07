@@ -64,7 +64,7 @@ class DialogComponent extends Component {
 
     domEvents?: DomEventsMap | undefined = {
         click: [
-            { path: 'header.[items]', handler: { close: '_onCloseClick' }, emits: ['[action]'], bridges: ['[action]'] },
+            { path: 'header.[items]', emits: ['[action]'], bridges: ['[action]'] },
             { path: 'body.[items]', handler: true, emits: ['[action]'] },
             { path: 'footer.[items]', handler: true, emits: ['[action]'], bridges: ['[action]'] },
         ],
@@ -98,14 +98,6 @@ class DialogComponent extends Component {
         }
         const resolved = typeof value === 'string' ? resolveI18nValue(value) : value;
         bodyComp.setItems(Array.isArray(resolved) ? resolved : [resolved]);
-    }
-
-    _onCloseClick(): void {
-        console.log('[DEBUG] _onCloseClick called, eventKey =', this.getData('eventKey'), 'this.eventKey =', this.eventKey);
-        this.componentEmit('close');
-        console.log('[DEBUG] after componentEmit, _disposing =', this._disposing);
-        this.dispose();
-        console.log('[DEBUG] after dispose');
     }
 
     onAfterInit(): void {
