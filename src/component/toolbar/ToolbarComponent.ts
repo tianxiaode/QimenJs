@@ -62,6 +62,8 @@ const ToolbarComponentDefs: Definitions = {
 // ══════════════════════════════════════════════════════════════
 
 class ToolbarComponent extends ItemGroupStaticComponent {
+    static type = 'toolbar';
+
     get defaultOptions(): Record<string, any> {
         return { direction: 'horizontal', gap: '4px' };
     }

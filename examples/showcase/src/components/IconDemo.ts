@@ -134,7 +134,11 @@ export const ICON_DEMO: DemoConfig = {
 { type: 'icon', options: { iconCls: 'q-icon-arrow-down' } }
 { type: 'icon', options: { iconCls: 'q-icon-arrow-up' } }
 { type: 'icon', options: { iconCls: 'q-icon-arrow-left' } }
-{ type: 'icon', options: { iconCls: 'q-icon-arrow-right' } }`,
+{ type: 'icon', options: { iconCls: 'q-icon-arrow-right' } }
+{ type: 'icon', options: { iconCls: 'q-icon-first-page' } }
+{ type: 'icon', options: { iconCls: 'q-icon-last-page' } }
+{ type: 'icon', options: { iconCls: 'q-icon-import' } }
+{ type: 'icon', options: { iconCls: 'q-icon-export' } }`,
             template: {
                 tag: 'div',
                 classes: 'q-demo__row',
@@ -166,6 +170,10 @@ export const ICON_DEMO: DemoConfig = {
                     { type: 'icon', options: { iconCls: 'q-icon-arrow-up' } },
                     { type: 'icon', options: { iconCls: 'q-icon-arrow-left' } },
                     { type: 'icon', options: { iconCls: 'q-icon-arrow-right' } },
+                    { type: 'icon', options: { iconCls: 'q-icon-first-page' } },
+                    { type: 'icon', options: { iconCls: 'q-icon-last-page' } },
+                    { type: 'icon', options: { iconCls: 'q-icon-import' } },
+                    { type: 'icon', options: { iconCls: 'q-icon-export' } },
                 ],
             },
         },

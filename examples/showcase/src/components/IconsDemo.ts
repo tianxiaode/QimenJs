@@ -47,7 +47,7 @@ export const ICONS_DEMO: DemoConfig = {
         },
         {
             label: '编辑操作',
-            template: gallery(['edit', 'delete', 'save', 'folder', 'folder-open']),
+            template: gallery(['edit', 'delete', 'save', 'folder', 'folder-open', 'import', 'export']),
         },
         {
             label: '设置/菜单',
@@ -55,7 +55,7 @@ export const ICONS_DEMO: DemoConfig = {
         },
         {
             label: '导航',
-            template: gallery(['home', 'refresh']),
+            template: gallery(['home', 'refresh', 'first-page', 'last-page']),
         },
         {
             label: '用户/情感',

@@ -11,6 +11,8 @@ import { ToolbarComponent } from '../toolbar/ToolbarComponent';
 import './entitytoolbar.css';
 
 class EntityToolbarComponent extends ToolbarComponent {
+    static type = 'entity-toolbar';
+
     get defaultOptions(): Record<string, any> {
         return { ...super.defaultOptions, defaultItemType: 'Button' };
     }
