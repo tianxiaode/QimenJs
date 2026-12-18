@@ -14,7 +14,7 @@ class LoadingComponent extends Component {
     show(): void {
         const anchor = this.anchor ?? this.rawOptions?.anchor;
         if (!anchor) return;
-        this._showOverlay({ anchor });
+        this._showOverlay({ anchor, placement: 'anchor-center' });
     }
 
     hide(): void {

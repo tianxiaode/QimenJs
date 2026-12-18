@@ -18,7 +18,7 @@ class LoadingInteractiveDemo extends Component {
                 {
                     tag: 'div',
                     classes: 'q-loading-demo__hint',
-                    options: { text: '@demo.loadingNoMaskHint' },
+                    name: 'hint',
                 },
                 {
                     tag: 'div',
@@ -48,11 +48,11 @@ class LoadingInteractiveDemo extends Component {
                     children: [
                         {
                             tag: 'p',
-                            options: { text: '@demo.loadingAreaLine1' },
+                            name: 'areaLine1',
                         },
                         {
                             tag: 'p',
-                            options: { text: '@demo.loadingAreaLine2' },
+                            name: 'areaLine2',
                         },
                     ],
                 },
@@ -69,6 +69,10 @@ class LoadingInteractiveDemo extends Component {
     };
 
     onAfterInit(): void {
+        this.setNodeText(t('demo.loadingNoMaskHint'), 'hint');
+        this.setNodeText(t('demo.loadingAreaLine1'), 'areaLine1');
+        this.setNodeText(t('demo.loadingAreaLine2'), 'areaLine2');
+
         const area = this.getNodeEl('loadingArea');
         if (area) {
             this._loading = new LoadingComponent({
@@ -115,7 +119,7 @@ class LoadingMaskDemo extends Component {
                 {
                     tag: 'div',
                     classes: 'q-loading-demo__hint',
-                    options: { text: '@demo.loadingMaskHint' },
+                    name: 'hint',
                 },
                 {
                     tag: 'div',
@@ -140,11 +144,11 @@ class LoadingMaskDemo extends Component {
                     children: [
                         {
                             tag: 'p',
-                            options: { text: '@demo.loadingMaskAreaLine1' },
+                            name: 'areaLine1',
                         },
                         {
                             tag: 'p',
-                            options: { text: '@demo.loadingMaskAreaLine2' },
+                            name: 'areaLine2',
                         },
                         {
                             type: 'button',
@@ -166,6 +170,10 @@ class LoadingMaskDemo extends Component {
     };
 
     onAfterInit(): void {
+        this.setNodeText(t('demo.loadingMaskHint'), 'hint');
+        this.setNodeText(t('demo.loadingMaskAreaLine1'), 'areaLine1');
+        this.setNodeText(t('demo.loadingMaskAreaLine2'), 'areaLine2');
+
         const area = this.getNodeEl('loadingArea');
         if (area) {
             this._loading = new LoadingComponent({
@@ -188,7 +196,7 @@ class LoadingMaskDemo extends Component {
     _onTestClick(): void {
         const el = this.getNodeEl('testBtn');
         if (el) {
-            el.textContent = t('demo.loadingMaskTestClicked');
+            el.innerHTML = '<span class="q-icon q-icon-check-circle"></span> ' + t('demo.loadingMaskTestClicked');
             setTimeout(() => {
                 el.textContent = t('demo.loadingMaskTestBtn');
             }, 1500);
