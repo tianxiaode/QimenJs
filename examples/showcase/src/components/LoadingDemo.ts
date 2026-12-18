@@ -3,11 +3,12 @@ import { LoadingComponent } from '@qimenjs/component-core/loading/LoadingCompone
 import { t } from '@qimenjs/i18n';
 import type { DemoConfig } from './types';
 
+// ===== 无遮罩演示 =====
+
 class LoadingInteractiveDemo extends Component {
     static type = 'loading-interactive-demo';
 
     _loading: LoadingComponent | null = null;
-    _isLoading: boolean = false;
 
     get tpl(): TemplateDecl {
         return {
@@ -17,9 +18,7 @@ class LoadingInteractiveDemo extends Component {
                 {
                     tag: 'div',
                     classes: 'q-loading-demo__hint',
-                    options: {
-                        text: '@demo.loadingHint',
-                    },
+                    options: { text: '@demo.loadingNoMaskHint' },
                 },
                 {
                     tag: 'div',
@@ -82,20 +81,16 @@ class LoadingInteractiveDemo extends Component {
 
     _onShowClick(): void {
         this._loading?.show();
-        this._isLoading = true;
     }
 
     _onHideClick(): void {
         this._loading?.hide();
-        this._isLoading = false;
     }
 
     _onAutoClick(): void {
         this._loading?.show();
-        this._isLoading = true;
         setTimeout(() => {
             this._loading?.hide();
-            this._isLoading = false;
         }, 3000);
     }
 
@@ -105,27 +100,150 @@ class LoadingInteractiveDemo extends Component {
     }
 }
 
+// ===== 有遮罩演示 =====
+
+class LoadingMaskDemo extends Component {
+    static type = 'loading-mask-demo';
+
+    _loading: LoadingComponent | null = null;
+
+    get tpl(): TemplateDecl {
+        return {
+            tag: 'div',
+            classes: 'q-loading-demo',
+            children: [
+                {
+                    tag: 'div',
+                    classes: 'q-loading-demo__hint',
+                    options: { text: '@demo.loadingMaskHint' },
+                },
+                {
+                    tag: 'div',
+                    classes: 'q-loading-demo__controls',
+                    children: [
+                        {
+                            type: 'button',
+                            name: 'showBtn',
+                            options: { text: '@demo.loadingShow', color: 'primary' },
+                        },
+                        {
+                            type: 'button',
+                            name: 'hideBtn',
+                            options: { text: '@demo.loadingHide' },
+                        },
+                    ],
+                },
+                {
+                    tag: 'div',
+                    name: 'loadingArea',
+                    classes: 'q-loading-demo__area',
+                    children: [
+                        {
+                            tag: 'p',
+                            options: { text: '@demo.loadingMaskAreaLine1' },
+                        },
+                        {
+                            tag: 'p',
+                            options: { text: '@demo.loadingMaskAreaLine2' },
+                        },
+                        {
+                            type: 'button',
+                            name: 'testBtn',
+                            options: { text: '@demo.loadingMaskTestBtn' },
+                        },
+                    ],
+                },
+            ],
+        };
+    }
+
+    domEvents: DomEventsMap = {
+        click: [
+            { path: 'showBtn', handler: '_onShowClick' },
+            { path: 'hideBtn', handler: '_onHideClick' },
+            { path: 'testBtn', handler: '_onTestClick' },
+        ],
+    };
+
+    onAfterInit(): void {
+        const area = this.getNodeEl('loadingArea');
+        if (area) {
+            this._loading = new LoadingComponent({
+                text: '@common.loading',
+                anchor: area,
+                persistent: true,
+                mask: 'scoped',
+            });
+        }
+    }
+
+    _onShowClick(): void {
+        this._loading?.show();
+    }
+
+    _onHideClick(): void {
+        this._loading?.hide();
+    }
+
+    _onTestClick(): void {
+        const el = this.getNodeEl('testBtn');
+        if (el) {
+            el.textContent = t('demo.loadingMaskTestClicked');
+            setTimeout(() => {
+                el.textContent = t('demo.loadingMaskTestBtn');
+            }, 1500);
+        }
+    }
+
+    onDestroy(): void {
+        this._loading?.dispose();
+        this._loading = null;
+    }
+}
+
+// ===== Demo 配置 =====
+
 export const LOADING_DEMO: DemoConfig = {
     title: 'Loading 加载指示器',
-    description: '在指定区域显示加载指示器，覆盖目标区域阻止交互，支持 show/hide 手动控制和自定义提示文字',
+    description: '在指定区域显示加载指示器，支持 show/hide 手动控制、自定义提示文字、scoped 遮罩阻塞交互',
     sections: [
         {
-            label: '交互演示',
+            label: '无遮罩',
             code: `import { LoadingComponent } from '@qimenjs/component-core/loading/LoadingComponent';
 
+// 无遮罩：仅显示加载指示器，不阻塞用户交互
 const loading = new LoadingComponent({
     text: '加载中...',
     anchor: targetElement,
     persistent: true,
+    // mask 默认 null，不显示遮罩
 });
 
 loading.show();
-loading.hide();
-
-// 自动定时隐藏
-loading.show();
-setTimeout(() => loading.hide(), 3000);`,
+loading.hide();`,
             component: LoadingInteractiveDemo,
+        },
+        {
+            label: '有遮罩 (scoped)',
+            code: `import { LoadingComponent } from '@qimenjs/component-core/loading/LoadingComponent';
+
+// scoped 遮罩：覆盖 anchor 区域，阻塞用户交互
+const loading = new LoadingComponent({
+    text: '加载中...',
+    anchor: targetElement,
+    persistent: true,
+    mask: 'scoped',  // 只覆盖 anchor 区域
+});
+
+// mask 选项：
+// null / false — 无遮罩（默认）
+// 'scoped'     — 局部遮罩，覆盖 anchor 区域
+// true         — 全屏遮罩
+// { color, scoped } — 自定义遮罩颜色和范围
+
+loading.show();  // 显示 Loading + 遮罩
+loading.hide();  // 隐藏 Loading + 遮罩`,
+            component: LoadingMaskDemo,
         },
     ],
 };
