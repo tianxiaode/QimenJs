@@ -314,3 +314,53 @@ body {
     background: var(--q-sc-primary, #6366f1);
     color: #fff;
 }
+
+/* ===== Tooltip Demo ===== */
+
+.q-tooltip-demo__directions {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.q-tooltip-demo__cross {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 24px;
+}
+
+.q-tooltip-demo__cross-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.q-tooltip-demo__flip {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.q-tooltip-demo__flip-area {
+    min-height: 200px;
+    position: relative;
+}
+
+.q-tooltip-demo__corner-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+    border: 1px solid var(--q-sc-primary, #6366f1);
+    border-radius: 6px;
+    background: var(--q-sc-bg, #fff);
+    color: var(--q-sc-primary, #6366f1);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+}
+
+.q-tooltip-demo__corner-btn:hover {
+    background: var(--q-sc-primary, #6366f1);
+    color: #fff;
+}
