@@ -1,4 +1,4 @@
-/* EntityToolbar */
+/* EntityToolbar — 向后兼容样式别名 */
 .q-entity-toolbar {
-    /* TODO: 添加样式 */
+    /* 继承 q-toolbar 样式，无额外样式 */
 }

@@ -1,25 +1,11 @@
 /**
  * 分页按钮工厂 — 标准节点定义 + 工厂方法
  *
- * 从 EntityToolbarComponent 提取的纯数据/纯函数模块，无 this 依赖。
+ * 纯数据/纯函数模块，无 this 依赖。
  * 使用时 `...createPaginationItems(config)` 展开到 toolbar 的 items 数组。
- *
- * @example
- * ```ts
- * import { createPaginationItems } from './pagination-items';
- *
- * const toolbar = new EntityToolbarComponent({
- *     items: [
- *         ...createPaginationItems(
- *             { firstPage: true, prevPage: true, pageNum: true, nextPage: true },
- *             { defaultPageSize: 20, pageSizes: [10, 20, 50] }
- *         ),
- *     ],
- * });
- * ```
  */
 
-import type { EntityToolbarItemDef, BuiltinItemDef } from './types';
+import type { ToolbarItemConfig, BuiltinItemDef } from './types';
 import { ButtonComponent } from '../button/ButtonComponent';
 import { NumberInputComponent } from '../form/NumberInputComponent';
 import { SelectComponent } from '../form/SelectComponent';
@@ -33,7 +19,7 @@ import { TextComponent } from '../text/TextComponent';
 export const PAGINATION_ITEM_NAMES = new Set(['firstPage', 'prevPage', 'nextPage', 'lastPage']);
 
 // ══════════════════════════════════════════════════════════════
-// 内置定义
+// 内置定义（图标使用 QIcon 字体类）
 // ══════════════════════════════════════════════════════════════
 
 const PAGINATION_DEFS: Record<string, BuiltinItemDef> = {
@@ -41,7 +27,7 @@ const PAGINATION_DEFS: Record<string, BuiltinItemDef> = {
         name: 'firstPage',
         type: ButtonComponent,
         order: 100,
-        iconCls: 'q-toolbar-btn-first-page',
+        iconCls: 'q-icon-first-page',
         hint: '@toolbar.firstPage',
         variant: 'default',
     },
@@ -49,7 +35,7 @@ const PAGINATION_DEFS: Record<string, BuiltinItemDef> = {
         name: 'prevPage',
         type: ButtonComponent,
         order: 110,
-        iconCls: 'q-toolbar-btn-prev-page',
+        iconCls: 'q-icon-chevron-left',
         hint: '@toolbar.prevPage',
         variant: 'default',
     },
@@ -73,7 +59,7 @@ const PAGINATION_DEFS: Record<string, BuiltinItemDef> = {
         name: 'nextPage',
         type: ButtonComponent,
         order: 140,
-        iconCls: 'q-toolbar-btn-next-page',
+        iconCls: 'q-icon-chevron-right',
         hint: '@toolbar.nextPage',
         variant: 'default',
     },
@@ -81,7 +67,7 @@ const PAGINATION_DEFS: Record<string, BuiltinItemDef> = {
         name: 'lastPage',
         type: ButtonComponent,
         order: 150,
-        iconCls: 'q-toolbar-btn-last-page',
+        iconCls: 'q-icon-last-page',
         hint: '@toolbar.lastPage',
         variant: 'default',
     },
@@ -102,6 +88,9 @@ const PAGINATION_DEFS: Record<string, BuiltinItemDef> = {
         variant: '',
     },
 };
+
+/** Pagination minimal 预设（仅 prevPage, pageNum, pageTotal, nextPage） */
+const PAGINATION_MINIMAL = new Set(['prevPage', 'pageNum', 'pageTotal', 'nextPage']);
 
 // ══════════════════════════════════════════════════════════════
 // 选项
@@ -127,7 +116,7 @@ export interface PaginationItemsOptions {
  * @returns item 数据数组，可直接展开到 toolbar items
  */
 export function createPaginationItems(
-    config?: Record<string, boolean | EntityToolbarItemDef>,
+    config?: Record<string, boolean | ToolbarItemConfig>,
     options?: PaginationItemsOptions
 ): Record<string, any>[] {
     const items: Record<string, any>[] = [];
@@ -144,20 +133,39 @@ export function createPaginationItems(
         const def = PAGINATION_DEFS[key];
         if (!def) continue;
 
-        const override = val === true ? {} : (val as EntityToolbarItemDef);
+        const override = val === true ? {} : (val as ToolbarItemConfig);
         items.push(buildPaginationItem(def, override, { defaultPageSize, pageSizes }));
     }
 
     return items;
 }
 
+/**
+ * 从预设生成 pagination config
+ */
+export function resolvePaginationConfig(
+    config: boolean | 'full' | 'minimal' | Record<string, boolean | ToolbarItemConfig>
+): Record<string, boolean | ToolbarItemConfig> | undefined {
+    if (config === true || config === 'full') {
+        return undefined; // undefined → createPaginationItems 返回全部默认
+    }
+    if (config === 'minimal') {
+        const result: Record<string, boolean> = {};
+        for (const key of Object.keys(PAGINATION_DEFS)) {
+            result[key] = PAGINATION_MINIMAL.has(key);
+        }
+        return result;
+    }
+    return config as Record<string, boolean | ToolbarItemConfig>;
+}
+
 // ══════════════════════════════════════════════════════════════
-// 内部构建逻辑（从 EntityToolbarComponent._buildBuiltinItem 迁移）
+// 内部构建逻辑
 // ══════════════════════════════════════════════════════════════
 
 function buildPaginationItem(
     def: BuiltinItemDef,
-    override: EntityToolbarItemDef,
+    override: ToolbarItemConfig,
     opts: { defaultPageSize: number; pageSizes: number[] }
 ): Record<string, any> {
     const name = override.name ?? def.name;
@@ -165,6 +173,7 @@ function buildPaginationItem(
     const iconCls = override.iconCls ?? def.iconCls;
     const hint = override.hint ?? def.hint;
     const variant = override.variant ?? def.variant;
+    const showIcon = override.showIcon ?? true;
 
     if (def.type === ButtonComponent) {
         const variantCls = variant && variant !== 'default' ? ` q-button--${variant}` : '';
@@ -172,9 +181,9 @@ function buildPaginationItem(
             type: ButtonComponent,
             name,
             action: name,
-            icon: iconCls,
+            icon: showIcon ? iconCls : '',
             hint,
-            cls: `q-entity-toolbar__btn q-entity-toolbar__btn--${name}${variantCls}${override.cls ? ' ' + override.cls : ''}`,
+            cls: `q-toolbar__btn q-toolbar__btn--${name}${variantCls}${override.cls ? ' ' + override.cls : ''}`,
             order,
         };
     }
@@ -185,7 +194,7 @@ function buildPaginationItem(
             name: 'pageNum',
             value: 1,
             min: 1,
-            cls: 'q-entity-toolbar__input q-entity-toolbar__input--page-num',
+            cls: 'q-toolbar__input q-toolbar__input--page-num',
             order,
         };
     }
@@ -196,7 +205,7 @@ function buildPaginationItem(
             name: 'pageSize',
             value: opts.defaultPageSize,
             options: opts.pageSizes.map(s => ({ label: String(s), value: s })),
-            cls: 'q-entity-toolbar__select q-entity-toolbar__select--page-size',
+            cls: 'q-toolbar__select q-toolbar__select--page-size',
             order,
         };
     }
@@ -206,7 +215,7 @@ function buildPaginationItem(
             type: TextComponent,
             name: 'pageTotal',
             text: '1/0',
-            cls: 'q-entity-toolbar__text q-entity-toolbar__text--page-total',
+            cls: 'q-toolbar__text q-toolbar__text--page-total',
             order,
         };
     }
@@ -216,7 +225,7 @@ function buildPaginationItem(
             type: TextComponent,
             name: 'totalRecords',
             text: '0',
-            cls: 'q-entity-toolbar__text q-entity-toolbar__text--total-records',
+            cls: 'q-toolbar__text q-toolbar__text--total-records',
             order,
         };
     }

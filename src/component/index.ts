@@ -89,20 +89,34 @@ export { ItemGroupStaticComponent } from './itemgroup/ItemGroupStaticComponent';
 // 表格组件
 export * from './table';
 
-// 工具栏组件
+// 工具栏组件（含声明式 pagination/crud + 实体事件监听）
 export { ToolbarComponent } from './toolbar/ToolbarComponent';
+export type {
+    ToolbarItemConfig,
+    ToolbarItemDef,
+    ToolbarState,
+    ToolbarItemState,
+    PaginationConfig,
+    CrudConfig,
+} from './toolbar/types';
+export {
+    createPaginationItems,
+    resolvePaginationConfig,
+    PAGINATION_ITEM_NAMES,
+    type PaginationItemsOptions,
+} from './toolbar/pagination-items';
+export {
+    createCrudItems,
+    resolveCrudConfig,
+    CRUD_ITEM_NAMES,
+} from './toolbar/crud-items';
 
-// 实体工具栏组件（从 ToolbarComponent 派生，声明式 pagination/crud + 实体事件监听）
+// EntityToolbar 向后兼容别名（已废弃，请用 ToolbarComponent）
 export {
     EntityToolbarComponent,
     type EntityToolbarItemDef,
     type EntityToolbarState,
     type EntityToolbarItemState,
-    createPaginationItems,
-    createCrudItems,
-    PAGINATION_ITEM_NAMES,
-    CRUD_ITEM_NAMES,
-    type PaginationItemsOptions,
 } from './entity-toolbar';
 
 // 导航组件

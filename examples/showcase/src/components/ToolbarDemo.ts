@@ -1,8 +1,87 @@
+import { Component, type TemplateDecl } from '@qimenjs/component-core';
+import { ToolbarComponent } from '@qimenjs/component/toolbar/ToolbarComponent';
 import type { DemoConfig } from './types';
+
+// ── 声明式 pagination + crud 演示 ──
+
+class ToolbarPaginationCrudDemo extends Component {
+    static type = 'toolbar-pagination-crud-demo';
+
+    _toolbar: ToolbarComponent | null = null;
+
+    get tpl(): TemplateDecl {
+        return {
+            tag: 'div',
+            classes: 'q-toolbar-demo',
+            children: [
+                {
+                    tag: 'div',
+                    name: 'toolbarContainer',
+                    classes: 'q-toolbar-demo__toolbar',
+                },
+            ],
+        };
+    }
+
+    onAfterInit(): void {
+        const container = this.getNodeEl('toolbarContainer');
+        if (container) {
+            this._toolbar = new ToolbarComponent({
+                entityKey: 'demo-toolbar',
+                pagination: 'full',
+                crud: 'full',
+            });
+            container.appendChild(this._toolbar.el);
+        }
+    }
+
+    onDestroy(): void {
+        this._toolbar?.dispose();
+        this._toolbar = null;
+    }
+}
+
+// ── minimal 预设演示 ──
+
+class ToolbarMinimalDemo extends Component {
+    static type = 'toolbar-minimal-demo';
+
+    _toolbar: ToolbarComponent | null = null;
+
+    get tpl(): TemplateDecl {
+        return {
+            tag: 'div',
+            classes: 'q-toolbar-demo',
+            children: [
+                {
+                    tag: 'div',
+                    name: 'toolbarContainer',
+                    classes: 'q-toolbar-demo__toolbar',
+                },
+            ],
+        };
+    }
+
+    onAfterInit(): void {
+        const container = this.getNodeEl('toolbarContainer');
+        if (container) {
+            this._toolbar = new ToolbarComponent({
+                pagination: 'minimal',
+                crud: 'minimal',
+            });
+            container.appendChild(this._toolbar.el);
+        }
+    }
+
+    onDestroy(): void {
+        this._toolbar?.dispose();
+        this._toolbar = null;
+    }
+}
 
 export const TOOLBAR_DEMO: DemoConfig = {
     title: 'Toolbar 工具栏',
-    description: '横向布局的工具栏组件，从 ItemGroupStaticComponent 派生，默认 direction: horizontal，适合放置操作按钮组',
+    description: '工具栏组件，支持基础按钮组、声明式 pagination/crud 配置、预设模式（full/minimal），通过 entityKey 连接 EntityManager 自动响应实体事件',
     sections: [
         {
             label: '基础工具栏',
@@ -71,8 +150,84 @@ export const TOOLBAR_DEMO: DemoConfig = {
             },
         },
         {
+            label: '声明式 pagination + crud（full 预设）',
+            code: `const toolbar = new ToolbarComponent({
+    entityKey: 'users',
+    pagination: 'full',
+    crud: 'full',
+});
+
+// pagination: 'full' → firstPage, prevPage, pageNum, pageTotal,
+//               nextPage, lastPage, pageSize, totalRecords
+// crud: 'full' → create, edit, delete, refresh, save, import, export
+
+// 实体事件自动监听（需 entityKey）：
+// list:loading → 禁用按钮，list:success → 更新分页数据`,
+            component: ToolbarPaginationCrudDemo,
+        },
+        {
+            label: '声明式 pagination + crud（minimal 预设）',
+            code: `const toolbar = new ToolbarComponent({
+    pagination: 'minimal',
+    crud: 'minimal',
+});
+
+// pagination: 'minimal' → prevPage, pageNum, pageTotal, nextPage
+// crud: 'minimal' → create, edit, delete, refresh`,
+            component: ToolbarMinimalDemo,
+        },
+        {
+            label: '逐项配置',
+            code: `const toolbar = new ToolbarComponent({
+    pagination: {
+        firstPage: false,
+        prevPage: true,
+        pageNum: true,
+        pageTotal: true,
+        nextPage: true,
+        lastPage: false,
+        pageSize: { defaultPageSize: 20, pageSizes: [10, 20, 50] },
+        totalRecords: true,
+    },
+    crud: {
+        create: { variant: 'primary' },
+        edit: true,
+        delete: { variant: 'warning' },
+        refresh: true,
+        save: false,
+        import: false,
+        export: true,
+    },
+});`,
+            template: {
+                tag: 'div',
+                classes: 'q-demo__row',
+                children: [
+                    {
+                        type: 'toolbar',
+                        options: {
+                            pagination: {
+                                firstPage: false,
+                                prevPage: true,
+                                pageNum: true,
+                                pageTotal: true,
+                                nextPage: true,
+                                lastPage: false,
+                            },
+                            crud: {
+                                create: true,
+                                edit: true,
+                                delete: true,
+                                refresh: true,
+                            },
+                        },
+                    },
+                ],
+            },
+        },
+        {
             label: '工具栏 + 图标按钮',
-            code: `{ type: 'toolbar', options: { items: [{ type: 'icon', iconCls: 'q-search' }] } }`,
+            code: `{ type: 'toolbar', options: { items: [{ type: 'icon', iconCls: 'q-icon-search' }] } }`,
             template: {
                 tag: 'div',
                 classes: 'q-demo__row',
@@ -81,9 +236,9 @@ export const TOOLBAR_DEMO: DemoConfig = {
                         type: 'toolbar',
                         options: {
                             items: [
-                                { type: 'icon', iconCls: 'q-search', clickable: true },
-                                { type: 'icon', iconCls: 'q-refresh', clickable: true },
-                                { type: 'icon', iconCls: 'q-settings', clickable: true },
+                                { type: 'icon', iconCls: 'q-icon-search', clickable: true },
+                                { type: 'icon', iconCls: 'q-icon-refresh', clickable: true },
+                                { type: 'icon', iconCls: 'q-icon-settings', clickable: true },
                                 { type: 'divider' },
                                 { type: 'button', text: '保存', cls: 'q-button--primary' },
                             ],

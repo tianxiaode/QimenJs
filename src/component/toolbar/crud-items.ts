@@ -1,22 +1,11 @@
 /**
  * CRUD 按钮工厂 — 标准节点定义 + 工厂方法
  *
- * 从 EntityToolbarComponent 提取的纯数据/纯函数模块，无 this 依赖。
+ * 纯数据/纯函数模块，无 this 依赖。
  * 使用时 `...createCrudItems(config)` 展开到 toolbar 的 items 数组。
- *
- * @example
- * ```ts
- * import { createCrudItems } from './crud-items';
- *
- * const toolbar = new EntityToolbarComponent({
- *     items: [
- *         ...createCrudItems({ create: true, edit: true, delete: true, refresh: true }),
- *     ],
- * });
- * ```
  */
 
-import type { EntityToolbarItemDef, BuiltinItemDef } from './types';
+import type { ToolbarItemConfig, BuiltinItemDef } from './types';
 import { ButtonComponent } from '../button/ButtonComponent';
 
 // ══════════════════════════════════════════════════════════════
@@ -35,7 +24,7 @@ export const CRUD_ITEM_NAMES = new Set([
 ]);
 
 // ══════════════════════════════════════════════════════════════
-// 内置定义
+// 内置定义（图标使用 QIcon 字体类）
 // ══════════════════════════════════════════════════════════════
 
 const CRUD_DEFS: Record<string, BuiltinItemDef> = {
@@ -43,7 +32,7 @@ const CRUD_DEFS: Record<string, BuiltinItemDef> = {
         name: 'create',
         type: ButtonComponent,
         order: 200,
-        iconCls: 'q-toolbar-btn-create',
+        iconCls: 'q-icon-add',
         hint: '@toolbar.create',
         variant: 'primary',
     },
@@ -51,7 +40,7 @@ const CRUD_DEFS: Record<string, BuiltinItemDef> = {
         name: 'edit',
         type: ButtonComponent,
         order: 210,
-        iconCls: 'q-toolbar-btn-edit',
+        iconCls: 'q-icon-edit',
         hint: '@toolbar.edit',
         variant: 'default',
     },
@@ -59,7 +48,7 @@ const CRUD_DEFS: Record<string, BuiltinItemDef> = {
         name: 'delete',
         type: ButtonComponent,
         order: 220,
-        iconCls: 'q-toolbar-btn-delete',
+        iconCls: 'q-icon-delete',
         hint: '@toolbar.delete',
         variant: 'warning',
     },
@@ -67,7 +56,7 @@ const CRUD_DEFS: Record<string, BuiltinItemDef> = {
         name: 'refresh',
         type: ButtonComponent,
         order: 230,
-        iconCls: 'q-toolbar-btn-refresh',
+        iconCls: 'q-icon-refresh',
         hint: '@toolbar.refresh',
         variant: 'default',
     },
@@ -75,7 +64,7 @@ const CRUD_DEFS: Record<string, BuiltinItemDef> = {
         name: 'save',
         type: ButtonComponent,
         order: 240,
-        iconCls: 'q-toolbar-btn-save',
+        iconCls: 'q-icon-save',
         hint: '@toolbar.save',
         variant: 'primary',
     },
@@ -83,7 +72,7 @@ const CRUD_DEFS: Record<string, BuiltinItemDef> = {
         name: 'import',
         type: ButtonComponent,
         order: 250,
-        iconCls: 'q-toolbar-btn-import',
+        iconCls: 'q-icon-import',
         hint: '@toolbar.import',
         variant: 'default',
     },
@@ -91,11 +80,14 @@ const CRUD_DEFS: Record<string, BuiltinItemDef> = {
         name: 'export',
         type: ButtonComponent,
         order: 260,
-        iconCls: 'q-toolbar-btn-export',
+        iconCls: 'q-icon-export',
         hint: '@toolbar.export',
         variant: 'default',
     },
 };
+
+/** CRUD minimal 预设（仅 create, edit, delete, refresh） */
+const CRUD_MINIMAL = new Set(['create', 'edit', 'delete', 'refresh']);
 
 // ══════════════════════════════════════════════════════════════
 // 工厂方法
@@ -108,7 +100,7 @@ const CRUD_DEFS: Record<string, BuiltinItemDef> = {
  * @returns item 数据数组，可直接展开到 toolbar items
  */
 export function createCrudItems(
-    config?: Record<string, boolean | EntityToolbarItemDef>
+    config?: Record<string, boolean | ToolbarItemConfig>
 ): Record<string, any>[] {
     const items: Record<string, any>[] = [];
 
@@ -121,32 +113,55 @@ export function createCrudItems(
         const def = CRUD_DEFS[key];
         if (!def) continue;
 
-        const override = val === true ? {} : (val as EntityToolbarItemDef);
+        const override = val === true ? {} : (val as ToolbarItemConfig);
         items.push(buildCrudItem(def, override));
     }
 
     return items;
 }
 
+/**
+ * 从预设生成 CRUD config
+ */
+export function resolveCrudConfig(
+    config: boolean | 'full' | 'minimal' | Record<string, boolean | ToolbarItemConfig>
+): Record<string, boolean | ToolbarItemConfig> | undefined {
+    if (config === true || config === 'full') {
+        return undefined; // undefined → createCrudItems 返回全部默认
+    }
+    if (config === 'minimal') {
+        const result: Record<string, boolean> = {};
+        for (const key of Object.keys(CRUD_DEFS)) {
+            result[key] = CRUD_MINIMAL.has(key);
+        }
+        return result;
+    }
+    return config as Record<string, boolean | ToolbarItemConfig>;
+}
+
 // ══════════════════════════════════════════════════════════════
-// 内部构建逻辑（CRUD 按钮全部为 Button 类型）
+// 内部构建逻辑
 // ══════════════════════════════════════════════════════════════
 
-function buildCrudItem(def: BuiltinItemDef, override: EntityToolbarItemDef): Record<string, any> {
+function buildCrudItem(def: BuiltinItemDef, override: ToolbarItemConfig): Record<string, any> {
     const name = override.name ?? def.name;
     const order = override.order ?? def.order;
     const iconCls = override.iconCls ?? def.iconCls;
     const hint = override.hint ?? def.hint;
     const variant = override.variant ?? def.variant;
+    const showIcon = override.showIcon ?? true;
+    const showText = override.showText ?? false;
+    const text = override.text ?? '';
 
     const variantCls = variant && variant !== 'default' ? ` q-button--${variant}` : '';
     return {
         type: ButtonComponent,
         name,
         action: name,
-        icon: iconCls,
+        icon: showIcon ? iconCls : '',
+        text: showText ? text : '',
         hint,
-        cls: `q-entity-toolbar__btn q-entity-toolbar__btn--${name}${variantCls}${override.cls ? ' ' + override.cls : ''}`,
+        cls: `q-toolbar__btn q-toolbar__btn--${name}${variantCls}${override.cls ? ' ' + override.cls : ''}`,
         order,
     };
 }
