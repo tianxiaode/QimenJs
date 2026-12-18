@@ -22,3 +22,17 @@
 .q-tooltip .q-arrow {
     --q-arrow-color: var(--q-color-text, #1a1a1a);
 }
+
+/* 箭头向 tooltip 主体重叠 1px，消除 border triangle 抗锯齿缝隙 */
+.q-tooltip .q-arrow--top {
+    top: calc(var(--q-arrow-size) * -2 + 1px);
+}
+.q-tooltip .q-arrow--bottom {
+    bottom: calc(var(--q-arrow-size) * -2 + 1px);
+}
+.q-tooltip .q-arrow--left {
+    left: calc(var(--q-arrow-size) * -2 + 1px);
+}
+.q-tooltip .q-arrow--right {
+    right: calc(var(--q-arrow-size) * -2 + 1px);
+}
