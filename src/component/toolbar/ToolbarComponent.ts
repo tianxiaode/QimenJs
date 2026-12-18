@@ -27,6 +27,7 @@
 
 import { ItemGroupStaticComponent } from '../itemgroup/ItemGroupStaticComponent';
 import { DomEventsMap, type ListenItem } from '@qimenjs/component-core';
+import { EventForwarder } from '@/component-core/engine';
 import { CRUD_EVENTS, PAGINATION_EVENTS } from '../../events/component-events';
 import { DomainAbility } from '../../system-abilities/system/DomainAbility';
 import {
@@ -69,13 +70,15 @@ class ToolbarComponent extends ItemGroupStaticComponent {
     }
 
     /**
-     * domEvents — 委托 Button 点击，按 action 转发实体事件
+     * domEvents — 委托子组件事件，通过 entities/bridges 直接转发
      *
-     * entities: '[action]' → 用 item.action 作为事件名，entityEmit 到 entityKey 对应实体
-     * handler: '_onButtonClick' → 本地分页状态更新 + emit 组件级事件
+     * click: Button 点击 → entities/bridges '[action]' 自动转发实体/桥接事件
+     * change: NumberInput (pageNum) change → entities/bridges 'pagechange' 自动转发
+     * handler 只做本地状态更新 + 兼容 emit
      */
     domEvents: DomEventsMap | undefined = {
-        click: { path: '[items]', handler: '_onButtonClick', entities: '[action]' },
+        click: { path: '[items]', handler: '_onButtonClick', entities: '[action]', bridges: ['[action]'] },
+        change: { path: 'pageNum', handler: '_onPageNumChange', entities: 'pagechange', bridges: ['pagechange'] },
     };
 
     /**
@@ -172,21 +175,54 @@ class ToolbarComponent extends ItemGroupStaticComponent {
     }
 
     /**
-     * 表单事件（pageNum 输入 / pageSize 选择）
+     * pageNum input change handler（domEvents 委托触发）。
+     * 原生 DOM change 事件冒泡到 Toolbar el，沿 path 'pageNum' 定位子组件。
+     * entities/bridges 已自动转发 pagechange，这里只做分页状态更新 + 兼容 emit。
+     */
+    _onPageNumChange(domEvt: any): void {
+        const pageNumItem = domEvt?.targetComponent ?? this._findItemByName('pageNum');
+        if (!pageNumItem) return;
+
+        const value = pageNumItem.value;
+        const page = parseInt(value, 10);
+        if (!isNaN(page) && page >= 1) {
+            (this as any).currentPage = page;
+        }
+
+        // 兼容 emit
+        (this as any).emit(PAGINATION_EVENTS.CHANGE, {
+            action: 'pageNumChange',
+            page: (this as any)._currentPage,
+        });
+    }
+
+    /**
+     * 表单事件（pageSize 选择）
+     *
+     * pageNum 的 change 已通过 domEvents 委托处理（_onPageNumChange）。
+     * pageSize 的 select:change 是组件级事件（非 DOM 事件），无法被 domEvents 委托，
+     * 需直接监听子组件事件，通过 EventForwarder 转发 entities/bridges。
      */
     _setupFormEvents(): void {
-        (this as any).on('pageNumInputChange', (data: any) => {
-            const page = parseInt(data?.formValue, 10);
-            if (!isNaN(page) && page >= 1) (this as any).currentPage = page;
-        });
+        const pageSizeItem = this._findItemByName('pageSize');
+        if (pageSizeItem) {
+            pageSizeItem.on('select:change', (data: any) => {
+                (this as any).pageSize = data?.value;
 
-        (this as any).on('pageSizeSelectChange', (data: any) => {
-            (this as any).pageSize = data?.formValue;
-            (this as any).emit(PAGINATION_EVENTS.CHANGE, {
-                action: 'pageSizeChange',
-                pageSize: data?.formValue,
+                // 通过 EventForwarder 转发 entities/bridges
+                EventForwarder.forward(
+                    this,
+                    { entities: 'pagechange', bridges: ['pagechange'] },
+                    { action: 'pageSizeChange', pageSize: data?.value }
+                );
+
+                // 兼容 emit
+                (this as any).emit(PAGINATION_EVENTS.CHANGE, {
+                    action: 'pageSizeChange',
+                    pageSize: data?.value,
+                });
             });
-        });
+        }
     }
 
     /**
