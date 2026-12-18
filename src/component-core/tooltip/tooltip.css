@@ -10,7 +10,6 @@
     border-radius: var(--q-radius-md, 4px);
     background: var(--q-color-text, #1a1a1a);
     color: var(--q-color-bg, #fff);
-    border: 1px solid var(--q-color-border, #d9ccb8);
     max-width: 200px;
 }
 
