@@ -72,15 +72,14 @@ class ToolbarComponent extends ItemGroupStaticComponent {
     /**
      * domEvents — 委托子组件事件，通过 entities/bridges 直接转发
      *
-     * click: Button 点击 → entities/bridges '[action]' 自动转发实体/桥接事件
-     * change: 所有子组件的 DOM change → entities/bridges 'toolbarchange' 统一转发（debounce 300ms）
-     * handler 只做本地状态更新 + 兼容 emit
+     * click: Button 点击 → entities/bridges '[action]' 自动转发
+     * change: 所有子组件 DOM change → entities/bridges 'toolbarchange' 统一转发（debounce 300ms）
+     *         子组件需设置 action 属性，domEvt.action 自动注入事件数据
      */
     domEvents: DomEventsMap | undefined = {
         click: { path: '[items]', handler: '_onButtonClick', entities: '[action]', bridges: ['[action]'] },
         change: {
             path: '[items]',
-            handler: '_onItemChange',
             entities: TOOLBAR_EVENTS.CHANGE,
             bridges: [TOOLBAR_EVENTS.CHANGE],
             debounce: 300,
@@ -181,44 +180,39 @@ class ToolbarComponent extends ItemGroupStaticComponent {
     }
 
     /**
-     * 子组件 change handler（domEvents 委托触发，debounce 300ms）。
-     * 原生 DOM change 事件冒泡到 Toolbar el，沿 path '[items]' 定位子组件。
-     * entities/bridges 已自动转发 toolbarchange，这里只做本地状态更新 + 兼容 emit。
-     */
-    _onItemChange(domEvt: any): void {
-        const item = domEvt?.targetComponent;
-        if (!item) return;
-
-        const name = item.name;
-
-        if (name === 'pageNum') {
-            const page = parseInt(item.value, 10);
-            if (!isNaN(page) && page >= 1) {
-                (this as any).currentPage = page;
-            }
-            // 兼容 emit
-            (this as any).emit(PAGINATION_EVENTS.CHANGE, {
-                action: 'pageNumChange',
-                page: (this as any)._currentPage,
-            });
-        }
-        // 其他子组件的 change 可在此扩展
-    }
-
-    /**
-     * 表单事件（pageSize 选择）
+     * 表单事件 — 监听子组件事件做本地状态更新
      *
-     * pageNum 的 change 已通过 domEvents 委托处理（_onItemChange）。
-     * pageSize 的 select:change 是组件级事件（非 DOM 事件），无法被 domEvents 委托，
-     * 需直接监听子组件事件，通过 EventForwarder 转发 entities/bridges。
+     * domEvents 的 change 规则无 handler，直接通过 entities/bridges 转发 toolbarchange。
+     * 这里只负责本地分页状态更新 + 兼容 emit，不负责转发（转发由 domEvents 自动完成）。
+     *
+     * pageNum: 监听 NumberInputComponent 的组件级 change 事件
+     * pageSize: 监听 SelectComponent 的组件级 select:change 事件（非 DOM 事件，无法被 domEvents 委托），
+     *           需通过 EventForwarder.forward 手动转发 toolbarchange。
      */
     _setupFormEvents(): void {
+        // pageNum change — 本地状态更新
+        const pageNumItem = this._findItemByName('pageNum');
+        if (pageNumItem) {
+            pageNumItem.on('change', (data: any) => {
+                const page = parseInt(data?.value, 10);
+                if (!isNaN(page) && page >= 1) {
+                    (this as any).currentPage = page;
+                }
+                // 兼容 emit
+                (this as any).emit(PAGINATION_EVENTS.CHANGE, {
+                    action: 'pageNumChange',
+                    page: (this as any)._currentPage,
+                });
+            });
+        }
+
+        // pageSize select:change — 本地状态更新 + EventForwarder 转发
         const pageSizeItem = this._findItemByName('pageSize');
         if (pageSizeItem) {
             pageSizeItem.on('select:change', (data: any) => {
                 (this as any).pageSize = data?.value;
 
-                // 通过 EventForwarder 转发 entities/bridges（与 domEvents change 统一事件名）
+                // 通过 EventForwarder 转发（与 domEvents change 统一事件名）
                 EventForwarder.forward(
                     this,
                     { entities: TOOLBAR_EVENTS.CHANGE, bridges: [TOOLBAR_EVENTS.CHANGE] },
@@ -264,6 +258,19 @@ class ToolbarComponent extends ItemGroupStaticComponent {
         const item = this._findItemByName(action);
         if (item) {
             item.disable = disabled;
+        }
+    }
+
+    /**
+     * 根据 action 隐藏/显示子项
+     *
+     * 设置 item.hidden = true 会触发 _onHiddenOptionChange（如有），
+     * 添加 hidden CSS class，子项不可见但保留 DOM 占位。
+     */
+    setItemHidden(action: string, hidden: boolean): void {
+        const item = this._findItemByName(action);
+        if (item) {
+            item.hidden = hidden;
         }
     }
 

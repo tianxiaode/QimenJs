@@ -192,6 +192,7 @@ function buildPaginationItem(
         return {
             type: NumberInputComponent,
             name: 'pageNum',
+            action: 'pageNumChange',
             value: 1,
             min: 1,
             cls: 'q-toolbar__input q-toolbar__input--page-num',
@@ -203,6 +204,7 @@ function buildPaginationItem(
         return {
             type: SelectComponent,
             name: 'pageSize',
+            action: 'pageSizeChange',
             value: opts.defaultPageSize,
             options: opts.pageSizes.map(s => ({ label: String(s), value: s })),
             cls: 'q-toolbar__select q-toolbar__select--page-size',
