@@ -28,7 +28,7 @@
 import { ItemGroupStaticComponent } from '../itemgroup/ItemGroupStaticComponent';
 import { DomEventsMap, type ListenItem } from '@qimenjs/component-core';
 import { EventForwarder } from '@/component-core/engine';
-import { CRUD_EVENTS, PAGINATION_EVENTS } from '../../events/component-events';
+import { CRUD_EVENTS, PAGINATION_EVENTS, TOOLBAR_EVENTS } from '../../events/component-events';
 import { DomainAbility } from '../../system-abilities/system/DomainAbility';
 import {
     createPaginationItems,
@@ -73,12 +73,18 @@ class ToolbarComponent extends ItemGroupStaticComponent {
      * domEvents — 委托子组件事件，通过 entities/bridges 直接转发
      *
      * click: Button 点击 → entities/bridges '[action]' 自动转发实体/桥接事件
-     * change: NumberInput (pageNum) change → entities/bridges 'pagechange' 自动转发
+     * change: 所有子组件的 DOM change → entities/bridges 'toolbarchange' 统一转发（debounce 300ms）
      * handler 只做本地状态更新 + 兼容 emit
      */
     domEvents: DomEventsMap | undefined = {
         click: { path: '[items]', handler: '_onButtonClick', entities: '[action]', bridges: ['[action]'] },
-        change: { path: 'pageNum', handler: '_onPageNumChange', entities: 'pagechange', bridges: ['pagechange'] },
+        change: {
+            path: '[items]',
+            handler: '_onItemChange',
+            entities: TOOLBAR_EVENTS.CHANGE,
+            bridges: [TOOLBAR_EVENTS.CHANGE],
+            debounce: 300,
+        },
     };
 
     /**
@@ -175,31 +181,34 @@ class ToolbarComponent extends ItemGroupStaticComponent {
     }
 
     /**
-     * pageNum input change handler（domEvents 委托触发）。
-     * 原生 DOM change 事件冒泡到 Toolbar el，沿 path 'pageNum' 定位子组件。
-     * entities/bridges 已自动转发 pagechange，这里只做分页状态更新 + 兼容 emit。
+     * 子组件 change handler（domEvents 委托触发，debounce 300ms）。
+     * 原生 DOM change 事件冒泡到 Toolbar el，沿 path '[items]' 定位子组件。
+     * entities/bridges 已自动转发 toolbarchange，这里只做本地状态更新 + 兼容 emit。
      */
-    _onPageNumChange(domEvt: any): void {
-        const pageNumItem = domEvt?.targetComponent ?? this._findItemByName('pageNum');
-        if (!pageNumItem) return;
+    _onItemChange(domEvt: any): void {
+        const item = domEvt?.targetComponent;
+        if (!item) return;
 
-        const value = pageNumItem.value;
-        const page = parseInt(value, 10);
-        if (!isNaN(page) && page >= 1) {
-            (this as any).currentPage = page;
+        const name = item.name;
+
+        if (name === 'pageNum') {
+            const page = parseInt(item.value, 10);
+            if (!isNaN(page) && page >= 1) {
+                (this as any).currentPage = page;
+            }
+            // 兼容 emit
+            (this as any).emit(PAGINATION_EVENTS.CHANGE, {
+                action: 'pageNumChange',
+                page: (this as any)._currentPage,
+            });
         }
-
-        // 兼容 emit
-        (this as any).emit(PAGINATION_EVENTS.CHANGE, {
-            action: 'pageNumChange',
-            page: (this as any)._currentPage,
-        });
+        // 其他子组件的 change 可在此扩展
     }
 
     /**
      * 表单事件（pageSize 选择）
      *
-     * pageNum 的 change 已通过 domEvents 委托处理（_onPageNumChange）。
+     * pageNum 的 change 已通过 domEvents 委托处理（_onItemChange）。
      * pageSize 的 select:change 是组件级事件（非 DOM 事件），无法被 domEvents 委托，
      * 需直接监听子组件事件，通过 EventForwarder 转发 entities/bridges。
      */
@@ -209,10 +218,10 @@ class ToolbarComponent extends ItemGroupStaticComponent {
             pageSizeItem.on('select:change', (data: any) => {
                 (this as any).pageSize = data?.value;
 
-                // 通过 EventForwarder 转发 entities/bridges
+                // 通过 EventForwarder 转发 entities/bridges（与 domEvents change 统一事件名）
                 EventForwarder.forward(
                     this,
-                    { entities: 'pagechange', bridges: ['pagechange'] },
+                    { entities: TOOLBAR_EVENTS.CHANGE, bridges: [TOOLBAR_EVENTS.CHANGE] },
                     { action: 'pageSizeChange', pageSize: data?.value }
                 );
 
@@ -233,6 +242,29 @@ class ToolbarComponent extends ItemGroupStaticComponent {
             if (component?.name === name) return component;
         }
         return null;
+    }
+
+    /**
+     * 根据 action 获取子项组件实例
+     *
+     * action 与 name 在内置按钮中一致（create/edit/delete/refresh/save/import/export/
+     * firstPage/prevPage/nextPage/lastPage），自定义按钮也可设置 action。
+     */
+    getItem(action: string): any {
+        return this._findItemByName(action);
+    }
+
+    /**
+     * 根据 action 禁用/启用子项
+     *
+     * 设置 item.disable = true 会触发 _onDisableOptionChange，
+     * 添加 disabled CSS class + 阻止 domEvents 委托事件触发。
+     */
+    setItemDisabled(action: string, disabled: boolean): void {
+        const item = this._findItemByName(action);
+        if (item) {
+            item.disable = disabled;
+        }
     }
 
     /**

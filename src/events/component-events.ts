@@ -100,6 +100,8 @@ export const TOOLBAR_EVENTS = {
     ACTION: 'toolbaraction',
     /** 搜索提交 */
     SEARCH: 'toolbarsearch',
+    /** 统一 change 事件（input/select 等子组件值变更，debounce 后转发） */
+    CHANGE: 'toolbarchange',
 } as const;
 
 // ============================================
