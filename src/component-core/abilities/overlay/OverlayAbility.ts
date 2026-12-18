@@ -132,19 +132,23 @@ export const OverlayAbility: AbilityDefinition = {
         this.setAbilityState('OverlayAbility:handlersBound', true);
 
         const overlayRoot = OverlayRoot.getInstance();
+        const closeOnOutsideClick = this.getData('closeOnOutsideClick') !== false;
+        const closeOnEscape = this.getData('closeOnEscape') !== false;
+
         const callback = (event: Event) => {
             if (!this.abilityState('OverlayAbility:open')) return;
             const el = this.el;
             const anchor = this.abilityState('OverlayAbility:anchor');
 
             if (event instanceof KeyboardEvent) {
-                if (event.key === 'Escape') {
+                if (closeOnEscape && event.key === 'Escape') {
                     this.hide();
                 }
                 return;
             }
 
             if (event instanceof MouseEvent) {
+                if (!closeOnOutsideClick) return;
                 const inEl = el && el.contains(event.target as Node);
                 const inAnchor = anchor && anchor.contains(event.target as Node);
                 if (!inEl && !inAnchor) {

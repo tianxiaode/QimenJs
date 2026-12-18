@@ -31,6 +31,8 @@ const LoadingComponentDefs: Definitions = {
         text: null,
         persistent: true,
         closeOnScroll: false,
+        closeOnOutsideClick: false,
+        closeOnEscape: false,
     },
 };
 
