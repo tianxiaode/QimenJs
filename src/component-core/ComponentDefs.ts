@@ -1,6 +1,6 @@
 import { Definitions } from '@/composable/types';
 import { HIDDEN_MODE } from './constants';
-import { OPTION_ATTRIBUTE_PROPS, OPTION_STYLE_PROPS } from './constants';
+import { OPTION_ATTRIBUTE_PROPS, OPTION_CLS_PROPS, OPTION_STYLE_PROPS } from './constants';
 
 export const ComponentDefs: Definitions = {
     /** 组件类型 — 控制组件的类型和用途 */
@@ -26,6 +26,8 @@ export const ComponentDefs: Definitions = {
         style: null,
         /** 组件类名 — 控制组件的类名 */
         classes: null,
+        /** 额外 CSS 类名 — 通过 addCls 添加到根节点 */
+        cls: null,
         /** 组件提示信息 — 控制组件的提示信息 */
         hint: null,
         /** 组件属性 — 控制组件的属性 */
@@ -205,6 +207,11 @@ export const ComponentDefs: Definitions = {
             }
             if (OPTION_ATTRIBUTE_PROPS.has(key)) {
                 this.setAttributes({ [key]: value });
+                return;
+            }
+            if (OPTION_CLS_PROPS.has(key)) {
+                if (old) this.removeCls(old);
+                if (value) this.addCls(value);
                 return;
             }
         },

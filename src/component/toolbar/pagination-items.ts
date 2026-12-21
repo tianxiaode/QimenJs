@@ -227,7 +227,7 @@ function buildPaginationItem(
         return {
             type: TextComponent,
             name: 'totalRecords',
-            text: '0',
+            text: '共 0 条',
             cls: 'q-toolbar__text q-toolbar__text--total-records',
             order,
         };

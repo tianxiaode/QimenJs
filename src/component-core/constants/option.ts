@@ -23,7 +23,7 @@ export const OPTION_STYLE_PROPS = new Set([
 export const OPTION_ATTRIBUTE_PROPS = new Set(['role']);
 
 /** 需要走 addCls 的选项属性 */
-export const OPTION_CLS_PROPS = ['cls'] as const;
+export const OPTION_CLS_PROPS = new Set(['cls']);
 
 /** 需要自定义处理的选项属性 */
 export const OPTION_CUSTOM_PROPS = [

@@ -1,4 +1,10 @@
 /* Icon 图标组件样式 */
+.q-icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .q-icon {
     display: inline-flex;
     align-items: center;
