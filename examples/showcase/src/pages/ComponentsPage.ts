@@ -71,7 +71,6 @@ import { TOOLTIP_DEMO } from '../components/TooltipDemo';
 import { LOADING_DEMO } from '../components/LoadingDemo';
 import { ITEM_GROUP_DEMO } from '../components/ItemGroupDemo';
 import { TOOLBAR_DEMO } from '../components/ToolbarDemo';
-import { ENTITY_TOOLBAR_DEMO } from '../components/EntityToolbarDemo';
 
 /** 组件分类 */
 const COMPONENT_CATEGORIES = [
@@ -116,7 +115,7 @@ const COMPONENT_CATEGORIES = [
     },
     {
         label: '交互工具',
-        components: ['Dialog', 'MsgBox', 'Toast', 'Tooltip', 'Loading', 'EntityToolbar', 'ItemGroup', 'Toolbar'],
+        components: ['Dialog', 'MsgBox', 'Toast', 'Tooltip', 'Loading', 'ItemGroup', 'Toolbar'],
     },
     {
         label: '高级组件',
@@ -196,7 +195,6 @@ const DEMO_MAP: Record<string, DemoConfig> = {
     Loading: LOADING_DEMO,
     ItemGroup: ITEM_GROUP_DEMO,
     Toolbar: TOOLBAR_DEMO,
-    EntityToolbar: ENTITY_TOOLBAR_DEMO,
 };
 
 /** TreeNav items：分类为可展开父节点，组件为叶子节点带 href */
