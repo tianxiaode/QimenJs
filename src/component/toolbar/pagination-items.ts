@@ -181,7 +181,7 @@ function buildPaginationItem(
             type: ButtonComponent,
             name,
             action: name,
-            icon: showIcon ? iconCls : '',
+            iconCls: showIcon ? iconCls : '',
             hint,
             cls: `q-toolbar__btn q-toolbar__btn--${name}${variantCls}${override.cls ? ' ' + override.cls : ''}`,
             order,

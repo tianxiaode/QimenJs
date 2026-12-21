@@ -158,7 +158,7 @@ function buildCrudItem(def: BuiltinItemDef, override: ToolbarItemConfig): Record
         type: ButtonComponent,
         name,
         action: name,
-        icon: showIcon ? iconCls : '',
+        iconCls: showIcon ? iconCls : '',
         text: showText ? text : '',
         hint,
         cls: `q-toolbar__btn q-toolbar__btn--${name}${variantCls}${override.cls ? ' ' + override.cls : ''}`,
