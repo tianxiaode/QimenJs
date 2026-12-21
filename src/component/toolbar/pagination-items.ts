@@ -7,6 +7,7 @@
 
 import type { ToolbarItemConfig, BuiltinItemDef } from './types';
 import { ButtonComponent } from '../button/ButtonComponent';
+import { InputComponent } from '../form/InputComponent';
 import { NumberInputComponent } from '../form/NumberInputComponent';
 import { SelectComponent } from '../form/SelectComponent';
 import { TextComponent } from '../text/TextComponent';
@@ -87,6 +88,14 @@ const PAGINATION_DEFS: Record<string, BuiltinItemDef> = {
         hint: '',
         variant: '',
     },
+    search: {
+        name: 'search',
+        type: InputComponent,
+        order: 180,
+        iconCls: 'q-icon-search',
+        hint: '',
+        variant: '',
+    },
 };
 
 /** Pagination minimal 预设（仅 prevPage, pageNum, pageTotal, nextPage） */
@@ -121,8 +130,9 @@ export function createPaginationItems(
 ): Record<string, any>[] {
     const items: Record<string, any>[] = [];
 
-    // 无 config 时返回全部默认项
-    const entries = config ?? Object.fromEntries(Object.keys(PAGINATION_DEFS).map(k => [k, true]));
+    // 无 config 时返回全部默认项（search 需显式启用）
+    const defaultKeys = Object.keys(PAGINATION_DEFS).filter(k => k !== 'search');
+    const entries = config ?? Object.fromEntries(defaultKeys.map(k => [k, true]));
 
     const defaultPageSize = options?.defaultPageSize ?? 10;
     const pageSizes = options?.pageSizes ?? [10, 20, 50, 100];
@@ -229,6 +239,18 @@ function buildPaginationItem(
             name: 'totalRecords',
             text: '共 0 条',
             cls: 'q-toolbar__text q-toolbar__text--total-records',
+            order,
+        };
+    }
+
+    if (name === 'search') {
+        return {
+            type: InputComponent,
+            name: 'search',
+            action: 'searchChange',
+            placeholder: '搜索',
+            iconCls: 'q-icon-search',
+            cls: 'q-toolbar__input q-toolbar__input--search',
             order,
         };
     }

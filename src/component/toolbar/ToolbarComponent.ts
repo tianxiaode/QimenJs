@@ -134,7 +134,8 @@ class ToolbarComponent extends ItemGroupStaticComponent {
             );
         }
 
-        const items = (this as any).getData('items');
+        // 使用 rawOptions 获取原始 items 数据（getData('items') 已被 setItems 替换为组件实例）
+        const items = this.rawOptions?.items;
         if (items && items.length > 0) merged.push(...items);
 
         if (crudConfig !== null && crudConfig !== undefined && crudConfig !== false) {

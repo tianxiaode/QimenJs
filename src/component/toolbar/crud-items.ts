@@ -161,7 +161,7 @@ function buildCrudItem(def: BuiltinItemDef, override: ToolbarItemConfig): Record
         iconCls: showIcon ? iconCls : '',
         text: showText ? text : '',
         hint,
-        cls: `q-toolbar__btn q-toolbar__btn--${name}${variantCls}${override.cls ? ' ' + override.cls : ''}`,
+        cls: `q-toolbar__btn q-toolbar__btn--${name} q-button--ghost${variantCls}${override.cls ? ' ' + override.cls : ''}`,
         order,
     };
 }
