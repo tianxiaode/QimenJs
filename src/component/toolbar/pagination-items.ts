@@ -176,7 +176,7 @@ function buildPaginationItem(
     const showIcon = override.showIcon ?? true;
 
     if (def.type === ButtonComponent) {
-        const variantCls = variant && variant !== 'default' ? ` q-button--${variant}` : '';
+        const variantCls = variant && variant !== 'default' ? ` q-button--color-${variant}` : '';
         return {
             type: ButtonComponent,
             name,
@@ -195,6 +195,7 @@ function buildPaginationItem(
             action: 'pageNumChange',
             value: 1,
             min: 1,
+            controls: false,
             cls: 'q-toolbar__input q-toolbar__input--page-num',
             order,
         };

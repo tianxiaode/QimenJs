@@ -34,12 +34,49 @@
 }
 
 /* ---- 内置按钮样式 ---- */
+/* 工具栏按钮默认 ghost（无边框），hover 时显示背景 */
 
 .q-toolbar__btn {
     min-width: 32px;
     height: 32px;
     padding: 0 8px;
     font-size: 13px;
+    border-color: transparent;
+    background: transparent;
+}
+
+.q-toolbar__btn:hover {
+    background: var(--q-overlay-hover, rgba(128, 128, 128, 0.1));
+    border-color: transparent;
+}
+
+.q-toolbar__btn:active {
+    background: var(--q-overlay-active, rgba(128, 128, 128, 0.15));
+    border-color: transparent;
+}
+
+/* primary 按钮保留填充样式 */
+.q-toolbar__btn.q-button--color-primary {
+    background: var(--q-color-primary, #0078d4);
+    border-color: var(--q-color-primary, #0078d4);
+    color: var(--q-color-on-primary, #fff);
+}
+
+.q-toolbar__btn.q-button--color-primary:hover {
+    background: var(--q-color-primary-hover, #106ebe);
+    border-color: var(--q-color-primary-hover, #106ebe);
+}
+
+/* warning 按钮保留填充样式 */
+.q-toolbar__btn.q-button--color-warning {
+    background: var(--q-color-warning, #ca5010);
+    border-color: var(--q-color-warning, #ca5010);
+    color: var(--q-color-on-warning, #fff);
+}
+
+.q-toolbar__btn.q-button--color-warning:hover {
+    background: var(--q-color-warning-hover, #b3450e);
+    border-color: var(--q-color-warning-hover, #b3450e);
 }
 
 .q-toolbar__btn--first-page,
@@ -51,21 +88,39 @@
 }
 
 /* ---- 内置输入框样式 ---- */
+/* 通过 CSS 变量统一 input/select 高度与按钮一致 */
 
 .q-toolbar__input {
+    --q-input-field-height: 32px;
+    --q-input-field-font-size: var(--q-font-size-sm, 13px);
+    --q-input-field-padding: 0 6px;
     width: auto;
-    min-width: 60px;
+    min-width: 48px;
     height: 32px;
 }
 
 .q-toolbar__input--page-num {
-    width: 60px;
+    width: 48px;
+    min-width: 48px;
+    text-align: center;
+}
+
+/* 隐藏 page-num 的步进按钮（工具栏中不需要） */
+.q-toolbar__input--page-num .q-number-input__steps {
+    display: none;
+}
+
+.q-toolbar__input--page-num .q-input__field {
+    padding-right: 6px;
     text-align: center;
 }
 
 /* ---- 内置选择框样式 ---- */
 
 .q-toolbar__select {
+    --q-input-field-height: 32px;
+    --q-input-field-font-size: var(--q-font-size-sm, 13px);
+    --q-input-field-padding: 0 6px;
     width: auto;
     min-width: 70px;
     height: 32px;
@@ -108,7 +163,7 @@
 
 .q-toolbar__btn.q-button--disabled,
 .q-toolbar__input.q-input--disabled,
-.q-toolbar__select.q-select--disabled {
+.q-toolbar__select.q-input--disabled {
     opacity: 0.4;
     cursor: not-allowed;
     pointer-events: none;

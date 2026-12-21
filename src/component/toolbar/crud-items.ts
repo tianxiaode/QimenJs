@@ -153,7 +153,7 @@ function buildCrudItem(def: BuiltinItemDef, override: ToolbarItemConfig): Record
     const showText = override.showText ?? false;
     const text = override.text ?? '';
 
-    const variantCls = variant && variant !== 'default' ? ` q-button--${variant}` : '';
+    const variantCls = variant && variant !== 'default' ? ` q-button--color-${variant}` : '';
     return {
         type: ButtonComponent,
         name,
