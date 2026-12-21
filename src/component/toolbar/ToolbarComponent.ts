@@ -262,19 +262,6 @@ class ToolbarComponent extends ItemGroupStaticComponent {
     }
 
     /**
-     * 根据 action 隐藏/显示子项
-     *
-     * 设置 item.hidden = true 会触发 _onHiddenOptionChange（如有），
-     * 添加 hidden CSS class，子项不可见但保留 DOM 占位。
-     */
-    setItemHidden(action: string, hidden: boolean): void {
-        const item = this._findItemByName(action);
-        if (item) {
-            item.hidden = hidden;
-        }
-    }
-
-    /**
      * 组件 update（props 变更，重写基类）
      */
     update(props?: Record<string, any>): void {
